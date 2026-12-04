@@ -9,6 +9,11 @@ import '../../features/jets/domain/usecases/lancer_un_de.dart';
 import '../../features/jets/domain/usecases/lire_historique.dart';
 import '../../features/jets/domain/usecases/vider_historique.dart';
 import '../../features/jets/presentation/jets_cubit.dart';
+import '../../features/traversees/data/traversees_repository_en_memoire.dart';
+import '../../features/traversees/domain/repositories/traversees_repository.dart';
+import '../../features/traversees/domain/usecases/juger_une_traversee.dart';
+import '../../features/traversees/domain/usecases/lire_traversees.dart';
+import '../../features/traversees/presentation/traversees_cubit.dart';
 import '../data/base_de_donnees.dart';
 import '../data/horloge_systeme.dart';
 import '../domain/roles/utilisateur_courant.dart';
@@ -48,5 +53,15 @@ void configurerDependances({BaseDeDonnees? base, SourceDeHasard? hasard}) {
       lireHistorique: sl(),
       viderHistorique: sl(),
     ),
+  );
+
+  // Feature traversees : data, puis domain, puis presentation.
+  sl.registerLazySingleton<TraverseesRepository>(
+    TraverseesRepositoryEnMemoire.new,
+  );
+  sl.registerFactory<JugerUneTraversee>(() => JugerUneTraversee(sl()));
+  sl.registerFactory<LireTraversees>(() => LireTraversees(sl()));
+  sl.registerFactory<TraverseesCubit>(
+    () => TraverseesCubit(jugerUneTraversee: sl(), lireTraversees: sl()),
   );
 }

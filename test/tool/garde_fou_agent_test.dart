@@ -373,7 +373,7 @@ void main() {
 
     test('le hook PreToolUse appelle ce script, qui existe', () {
       expect(gestionnaire['type'], 'command');
-      expect(gestionnaire['command'], 'dart run tool/garde_fou_agent.dart');
+      expect(gestionnaire['command'], 'dart run ../tool/garde_fou_agent.dart');
       expect(File('tool/garde_fou_agent.dart').existsSync(), isTrue);
     });
 

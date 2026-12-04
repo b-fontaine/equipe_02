@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "dart run tool/garde_fou_agent.dart",
+            "command": "dart run ../tool/garde_fou_agent.dart",
             "timeout": 30
           }
         ]

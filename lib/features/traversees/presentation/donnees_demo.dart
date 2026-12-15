@@ -40,6 +40,14 @@ const passeursDemo = [
     souffleActuel: 24,
     proprietaire: 'pseudo-demo-4',
   ),
+  Passeur(
+    nom: 'Hécate',
+    voie: Voie.lanternier,
+    rang: 1,
+    renom: 0,
+    souffleActuel: 16,
+    proprietaire: 'pseudo-demo-5',
+  ),
 ];
 
 const routesDemo = [

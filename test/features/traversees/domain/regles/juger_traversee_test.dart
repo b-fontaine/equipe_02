@@ -320,92 +320,108 @@ void main() {
       expect(resultat.passeurApres.rang, 1);
     });
 
-    test('cas 3 : lune noire (éclat 1), double usure 12, renom 1025, rang 5', () {
-      const passeur = Passeur(
-        nom: 'Veneur-5',
-        voie: Voie.veneur,
-        rang: 5,
-        renom: 1000,
-        souffleActuel: 70,
-        proprietaire: 'pseudo-demo-1',
-      );
-      final resultat = jugerTraversee(
-        passeur,
-        _route(NaturePeril.bete, peril: 5),
-        1,
-      );
+    test(
+      'cas 3 : lune noire (éclat 1), double usure 12, renom 1025, rang 5',
+      () {
+        const passeur = Passeur(
+          nom: 'Veneur-5',
+          voie: Voie.veneur,
+          rang: 5,
+          renom: 1000,
+          souffleActuel: 70,
+          proprietaire: 'pseudo-demo-1',
+        );
+        final resultat = jugerTraversee(
+          passeur,
+          _route(NaturePeril.bete, peril: 5),
+          1,
+        );
 
-      expect(resultat.total, 11);
-      expect(resultat.issue, IssueTraversee.rompueLuneNoire);
-      expect(resultat.soufflePerdu, 12);
-      expect(resultat.passeurApres.souffleActuel, 58);
-      expect(resultat.passeurApres.renom, 1025);
-      expect(resultat.passeurApres.rang, 5);
-    });
+        expect(resultat.total, 11);
+        expect(resultat.issue, IssueTraversee.rompueLuneNoire);
+        expect(resultat.soufflePerdu, 12);
+        expect(resultat.passeurApres.souffleActuel, 58);
+        expect(resultat.passeurApres.renom, 1025);
+        expect(resultat.passeurApres.rang, 5);
+      },
+    );
 
-    test('cas 4 : pleine cendrelune (éclat 20), renom 150, rang 2, souffle 22/22', () {
-      const route = RouteBrume(
-        titre: 'Route-40',
-        nature: NaturePeril.bete,
-        peril: 40,
-        usure: 8,
-        renomPromis: 100,
-      );
-      final resultat = jugerTraversee(_passeur(Voie.lanternier), route, 20);
+    test(
+      'cas 4 : pleine cendrelune (éclat 20), renom 150, rang 2, souffle 22/22',
+      () {
+        const route = RouteBrume(
+          titre: 'Route-40',
+          nature: NaturePeril.bete,
+          peril: 40,
+          usure: 8,
+          renomPromis: 100,
+        );
+        final resultat = jugerTraversee(_passeur(Voie.lanternier), route, 20);
 
-      expect(resultat.total, 21);
-      expect(resultat.issue, IssueTraversee.tenuePleineLune);
-      expect(resultat.soufflePerdu, 0);
-      expect(resultat.renomGagne, 150);
-      expect(resultat.passeurApres.rang, 2);
-      expect(resultat.passeurApres.souffleActuel, 22);
-      expect(resultat.passeurApres.souffleMaximum, 22);
-    });
+        expect(resultat.total, 21);
+        expect(resultat.issue, IssueTraversee.tenuePleineLune);
+        expect(resultat.soufflePerdu, 0);
+        expect(resultat.renomGagne, 150);
+        expect(resultat.passeurApres.rang, 2);
+        expect(resultat.passeurApres.souffleActuel, 22);
+        expect(resultat.passeurApres.souffleMaximum, 22);
+      },
+    );
 
-    test('cas 5 : plancher à 0 de souffle (épuisé), perte réelle 5, +25 renom', () {
-      const passeur = Passeur(
-        nom: 'Pisteur-1',
-        voie: Voie.pisteur,
-        rang: 1,
-        renom: 0,
-        souffleActuel: 5,
-        proprietaire: 'pseudo-demo-2',
-      );
-      final resultat = jugerTraversee(
-        passeur,
-        _route(NaturePeril.terrain, peril: 10),
-        3,
-      );
+    test(
+      'cas 5 : plancher à 0 de souffle (épuisé), perte réelle 5, +25 renom',
+      () {
+        const passeur = Passeur(
+          nom: 'Pisteur-1',
+          voie: Voie.pisteur,
+          rang: 1,
+          renom: 0,
+          souffleActuel: 5,
+          proprietaire: 'pseudo-demo-2',
+        );
+        final resultat = jugerTraversee(
+          passeur,
+          _route(NaturePeril.terrain, peril: 10),
+          3,
+        );
 
-      expect(resultat.total, 9);
-      expect(resultat.issue, IssueTraversee.rompue);
-      expect(resultat.soufflePerdu, 5);
-      expect(resultat.passeurApres.souffleActuel, 0);
-      expect(resultat.passeurApres.renom, 25);
-      expect(resultat.passeurApres.rang, 1);
-    });
+        expect(resultat.total, 9);
+        expect(resultat.issue, IssueTraversee.rompue);
+        expect(resultat.soufflePerdu, 5);
+        expect(resultat.passeurApres.souffleActuel, 0);
+        expect(resultat.passeurApres.renom, 25);
+        expect(resultat.passeurApres.rang, 1);
+      },
+    );
 
-    test('cas 6 : passeur à 0 de souffle refuse le jugement (passeur_epuise)', () {
-      const passeur = Passeur(
-        nom: 'Pisteur-Epuise',
-        voie: Voie.pisteur,
-        rang: 1,
-        renom: 25,
-        souffleActuel: 0,
-        proprietaire: 'pseudo-demo-2',
-      );
+    test(
+      'cas 6 : passeur à 0 de souffle refuse le jugement (passeur_epuise)',
+      () {
+        const passeur = Passeur(
+          nom: 'Pisteur-Epuise',
+          voie: Voie.pisteur,
+          rang: 1,
+          renom: 25,
+          souffleActuel: 0,
+          proprietaire: 'pseudo-demo-2',
+        );
 
-      expect(
-        () => jugerTraversee(passeur, _route(NaturePeril.terrain, peril: 10), 12),
-        throwsA(
-          isA<JugementRefuse>().having(
-            (e) => e.code,
-            'code',
-            'passeur_epuise',
+        expect(
+          () => jugerTraversee(
+            passeur,
+            _route(NaturePeril.terrain, peril: 10),
+            12,
           ),
-        ),
-      );
-    });
+          throwsA(
+            isA<JugementRefuse>().having(
+              (e) => e.code,
+              'code',
+              'passeur_epuise',
+            ),
+          ),
+        );
+      },
+    );
 
     test('cas 7 : double montée de rang (1 -> 3), souffle 40/40', () {
       const passeur = Passeur(
@@ -441,11 +457,7 @@ void main() {
           0,
         ),
         throwsA(
-          isA<JugementRefuse>().having(
-            (e) => e.code,
-            'code',
-            'eclat_invalide',
-          ),
+          isA<JugementRefuse>().having((e) => e.code, 'code', 'eclat_invalide'),
         ),
       );
     });

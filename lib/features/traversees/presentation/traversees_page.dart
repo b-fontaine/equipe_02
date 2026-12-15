@@ -6,6 +6,7 @@ import '../../../core/presentation/selecteur_de_role.dart';
 import '../domain/entities/passeur.dart';
 import 'choix_route_page.dart';
 import 'donnees_demo.dart';
+import 'fiche_passeur_page.dart';
 import 'traversees_cubit.dart';
 import 'traversees_state.dart';
 
@@ -156,6 +157,21 @@ class _CartePasseur extends StatelessWidget {
                       },
                       child: const Text('Sélectionner ce personnage'),
                     ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                key: Key('fiche_${passeur.nom}'),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => FichePasseurPage(nomPasseur: passeur.nom),
+                    ),
+                  );
+                },
+                child: const Text('Fiche du guide'),
+              ),
             ),
           ],
         ),

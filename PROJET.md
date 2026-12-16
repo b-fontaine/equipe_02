@@ -11,6 +11,11 @@ Nom de notre comptoir : à compléter par l'équipe.
 - Ce que l'outil ne fera pas : profiler les utilisateurs, ni tirer lui-même l'éclat de la lune dans la règle de jugement. Toutes les données sont fictives.
 
 ## User stories proposées
+- En tant que greffier, j'ouvre une route (nature du péril, péril, usure, renom promis).
+
+- En tant que greffier, je juge une traversée en saisissant l'éclat de la lune, et j'obtiens l'issue, le souffle perdu et le renom.
+
+- En tant que greffier, je vois quels passeurs sont épuisés et lesquels vont changer de rang.
 
 ### Stories du socle (obligatoires)
 

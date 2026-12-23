@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 
 import '../../features/passeurs/data/passeurs_repository_drift.dart';
 import '../../features/passeurs/domain/repositories/passeurs_repository.dart';
+import '../../features/passeurs/domain/usecases/accorder_repos.dart';
 import '../../features/passeurs/domain/usecases/inscrire_passeur.dart';
 import '../../features/passeurs/domain/usecases/lire_passeur.dart';
 import '../../features/passeurs/domain/usecases/lire_passeurs.dart';
@@ -54,6 +55,7 @@ void configurerDependances({BaseDeDonnees? base}) {
   sl.registerFactory<LirePasseur>(() => LirePasseur(sl()));
   sl.registerFactory<ModifierPasseur>(() => ModifierPasseur(sl(), sl()));
   sl.registerFactory<SupprimerPasseur>(() => SupprimerPasseur(sl(), sl()));
+  sl.registerFactory<AccorderRepos>(() => AccorderRepos(sl(), sl()));
   sl.registerFactory<PasseursCubit>(
     () => PasseursCubit(lirePasseurs: sl(), inscrirePasseur: sl()),
   );
@@ -63,6 +65,7 @@ void configurerDependances({BaseDeDonnees? base}) {
       lirePasseur: sl(),
       modifierPasseur: sl(),
       supprimerPasseur: sl(),
+      accorderRepos: sl(),
     ),
   );
 

@@ -106,10 +106,10 @@ void main() {
       passeurs = FaussePasseursRepository([veneur.copyWith(souffleActuel: 0)]);
       return construire();
     },
-    seed: () => const TraverseesPret(
-      passeurs: [veneur],
-      routes: [route],
-      traversees: [],
+    seed: () => TraverseesPret(
+      passeurs: [veneur.copyWith(souffleActuel: 0)],
+      routes: const [route],
+      traversees: const [],
     ),
     act: (cubit) => cubit.juger(passeurId: 1, routeId: 7, eclat: 11),
     expect: () => [

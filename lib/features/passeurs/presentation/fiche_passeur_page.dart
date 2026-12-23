@@ -71,6 +71,14 @@ class _Fiche extends StatelessWidget {
         Text(Lexique.ficheRang(passeur.rang)),
         Text(Lexique.ficheRenom(passeur.renom)),
         Text(Lexique.ficheSouffle(passeur.souffleActuel)),
+        if (passeur.souffleActuel == 0)
+          Text(
+            Lexique.epuise,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.error,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         const SizedBox(height: 16),
         Wrap(
           spacing: 8,
@@ -80,6 +88,11 @@ class _Fiche extends StatelessWidget {
               onPressed: () => _renommer(context, cubit),
               child: const Text(Lexique.modifierLePseudonyme),
             ),
+            if (passeur.souffleActuel == 0)
+              OutlinedButton(
+                onPressed: cubit.accorderRepos,
+                child: const Text(Lexique.accorderUnRepos),
+              ),
             OutlinedButton(
               onPressed: () => _supprimer(context, cubit),
               child: const Text(Lexique.supprimerLaFiche),

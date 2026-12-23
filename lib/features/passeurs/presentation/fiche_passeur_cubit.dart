@@ -1,10 +1,11 @@
-// Cubit de la fiche d'un passeur : lire, renommer, supprimer.
+// Cubit de la fiche d'un passeur : lire, renommer, supprimer, accorder un repos.
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/domain/erreur_metier.dart';
 import '../../../core/domain/roles/require_role.dart';
 import '../../../core/presentation/lexique.dart';
 import '../domain/entities/passeur.dart';
+import '../domain/usecases/accorder_repos.dart';
 import '../domain/usecases/lire_passeur.dart';
 import '../domain/usecases/modifier_passeur.dart';
 import '../domain/usecases/supprimer_passeur.dart';
@@ -16,12 +17,26 @@ class FichePasseurCubit extends Cubit<FichePasseurState> {
     required this._lirePasseur,
     required this._modifierPasseur,
     required this._supprimerPasseur,
+    required this._accorderRepos,
   }) : super(const FicheChargement());
 
   final int passeurId;
   final LirePasseur _lirePasseur;
   final ModifierPasseur _modifierPasseur;
   final SupprimerPasseur _supprimerPasseur;
+  final AccorderRepos _accorderRepos;
+
+  Future<void> accorderRepos() async {
+    try {
+      emit(FichePrete(passeur: await _accorderRepos(passeurId)));
+    } on AccesRefuse catch (refus) {
+      await _alerter(Lexique.accesRefuse(refus));
+    } on ErreurMetier catch (refus) {
+      await _alerter(refus.message);
+    } on Exception catch (e) {
+      emit(FicheErreur('Repos impossible : $e'));
+    }
+  }
 
   Future<void> charger() async {
     emit(const FicheChargement());

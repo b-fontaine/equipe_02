@@ -1,5 +1,7 @@
 // Règle pure du jugement d'une traversée : aucun aléa, aucune horloge, aucune base.
 // Même lune, même jugement : l'éclat arrive en paramètre.
+import 'dart:math';
+
 import '../../../../core/domain/erreur_metier.dart';
 import '../../../passeurs/domain/entities/passeur.dart';
 import '../../../routes_brume/domain/entities/route_brume.dart';
@@ -13,6 +15,13 @@ Jugement jugerTraversee({
   required RouteBrume route,
   required int eclat,
 }) {
+  // Règle 1 : un passeur épuisé (0 souffle) ne peut pas être jugé.
+  if (passeur.souffleActuel == 0) {
+    throw const ErreurMetier(
+      code: 'passeur_epuise',
+      message: 'Le passeur est épuisé (0 souffle) et doit se reposer.',
+    );
+  }
   // Règle 2 : l'éclat est un entier de 1 à 20.
   if (eclat < 1 || eclat > 20) {
     throw const ErreurMetier(
@@ -29,11 +38,21 @@ Jugement jugerTraversee({
     _ when total >= route.peril => IssueTraversee.tenue,
     _ => IssueTraversee.rompue,
   };
+  // Règle 4 : usure du souffle, nulle si le passage est tenu, doublée par la lune noire,
+  // avec un plancher à 0.
+  final usure = switch (issue) {
+    IssueTraversee.tenue || IssueTraversee.tenuePleineLune => 0,
+    IssueTraversee.rompue => route.usure,
+    IssueTraversee.rompueLuneNoire => 2 * route.usure,
+  };
+  final soufflePerdu = min(usure, passeur.souffleActuel);
   return Jugement(
     total: total,
     issue: issue,
-    soufflePerdu: 0,
+    soufflePerdu: soufflePerdu,
     renomGagne: 0,
-    passeurApres: passeur,
+    passeurApres: passeur.copyWith(
+      souffleActuel: passeur.souffleActuel - soufflePerdu,
+    ),
   );
 }

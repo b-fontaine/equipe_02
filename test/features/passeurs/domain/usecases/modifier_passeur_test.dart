@@ -1,6 +1,9 @@
 // Tests du cas d'usage ModifierPasseur : seul le pseudonyme change, jamais le reste de la fiche.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projet_fil_rouge/core/domain/erreur_metier.dart';
+import 'package:projet_fil_rouge/core/domain/roles/require_role.dart';
+import 'package:projet_fil_rouge/core/domain/roles/role.dart';
+import 'package:projet_fil_rouge/core/domain/roles/utilisateur_courant.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/passeur.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/voie.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/usecases/modifier_passeur.dart';
@@ -30,7 +33,48 @@ void main() {
 
   setUp(() {
     repository = FaussePasseursRepository([corbeau, brume]);
-    modifier = ModifierPasseur(repository);
+    modifier = ModifierPasseur(
+      repository,
+      UtilisateurCourantSimule(role: Role.greffier),
+    );
+  });
+
+  group('droits', () {
+    ModifierPasseur commePasseur(String identifiant) => ModifierPasseur(
+      repository,
+      UtilisateurCourantSimule(identifiant: identifiant, role: Role.passeur),
+    );
+
+    test('un passeur modifie la fiche dont il est propriétaire', () async {
+      final modifie = await commePasseur('pseudo-demo-1')(
+        id: 1,
+        pseudonyme: 'Corbeau-blanc',
+      );
+
+      expect(modifie.pseudonyme, 'Corbeau-blanc');
+    });
+
+    test(
+      'un passeur ne modifie pas la fiche d’un autre (test de refus)',
+      () async {
+        await expectLater(
+          commePasseur('pseudo-demo-2')(id: 1, pseudonyme: 'Corbeau-blanc'),
+          throwsA(isA<AccesRefuse>()),
+        );
+        expect(await repository.lire(1), corbeau);
+      },
+    );
+
+    test(
+      'un passeur ne modifie pas une fiche sans propriétaire (test de refus)',
+      () async {
+        await expectLater(
+          commePasseur('pseudo-demo-1')(id: 2, pseudonyme: 'Autre'),
+          throwsA(isA<AccesRefuse>()),
+        );
+        expect(await repository.lire(2), brume);
+      },
+    );
   });
 
   Matcher refusAvecCode(String code) =>

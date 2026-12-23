@@ -40,10 +40,10 @@ void configurerDependances({BaseDeDonnees? base}) {
     () => PasseursRepositoryDrift(sl()),
   );
   sl.registerFactory<LirePasseurs>(() => LirePasseurs(sl()));
-  sl.registerFactory<InscrirePasseur>(() => InscrirePasseur(sl()));
+  sl.registerFactory<InscrirePasseur>(() => InscrirePasseur(sl(), sl()));
   sl.registerFactory<LirePasseur>(() => LirePasseur(sl()));
-  sl.registerFactory<ModifierPasseur>(() => ModifierPasseur(sl()));
-  sl.registerFactory<SupprimerPasseur>(() => SupprimerPasseur(sl()));
+  sl.registerFactory<ModifierPasseur>(() => ModifierPasseur(sl(), sl()));
+  sl.registerFactory<SupprimerPasseur>(() => SupprimerPasseur(sl(), sl()));
   sl.registerFactory<PasseursCubit>(
     () => PasseursCubit(lirePasseurs: sl(), inscrirePasseur: sl()),
   );

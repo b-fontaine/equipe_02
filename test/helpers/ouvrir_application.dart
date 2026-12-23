@@ -4,10 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:projet_fil_rouge/app.dart';
 import 'package:projet_fil_rouge/core/data/base_de_donnees.dart';
 import 'package:projet_fil_rouge/core/di/injection.dart';
+import 'package:projet_fil_rouge/core/domain/roles/role.dart';
+import 'package:projet_fil_rouge/core/domain/roles/utilisateur_courant.dart';
 
-Future<void> ouvrirApplication(WidgetTester tester) async {
+/// Le rôle de départ est `greffier` : c'est lui qui tient le registre.
+Future<void> ouvrirApplication(
+  WidgetTester tester, {
+  Role role = Role.greffier,
+}) async {
   await sl.reset();
   configurerDependances(base: BaseDeDonnees(NativeDatabase.memory()));
+  sl<UtilisateurCourantSimule>().role = role;
   addTearDown(sl.reset);
   await tester.pumpWidget(const App());
   await tester.pumpAndSettle();

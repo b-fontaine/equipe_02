@@ -1,6 +1,8 @@
 // Tests du FichePasseurCubit avec blocTest : lecture, modification et suppression d'une fiche.
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:projet_fil_rouge/core/domain/roles/role.dart';
+import 'package:projet_fil_rouge/core/domain/roles/utilisateur_courant.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/passeur.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/voie.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/usecases/lire_passeur.dart';
@@ -32,12 +34,22 @@ void main() {
 
   setUp(() => repository = FaussePasseursRepository([corbeau, brume]));
 
-  FichePasseurCubit construire() => FichePasseurCubit(
-    passeurId: 1,
-    lirePasseur: LirePasseur(repository),
-    modifierPasseur: ModifierPasseur(repository),
-    supprimerPasseur: SupprimerPasseur(repository),
-  );
+  FichePasseurCubit construire({
+    int passeurId = 1,
+    Role role = Role.greffier,
+    String identifiant = 'pseudo-demo-1',
+  }) {
+    final utilisateur = UtilisateurCourantSimule(
+      identifiant: identifiant,
+      role: role,
+    );
+    return FichePasseurCubit(
+      passeurId: passeurId,
+      lirePasseur: LirePasseur(repository),
+      modifierPasseur: ModifierPasseur(repository, utilisateur),
+      supprimerPasseur: SupprimerPasseur(repository, utilisateur),
+    );
+  }
 
   blocTest<FichePasseurCubit, FichePasseurState>(
     'charger affiche le chargement, puis la fiche',
@@ -48,12 +60,7 @@ void main() {
 
   blocTest<FichePasseurCubit, FichePasseurState>(
     'charger une fiche inconnue affiche une erreur',
-    build: () => FichePasseurCubit(
-      passeurId: 99,
-      lirePasseur: LirePasseur(repository),
-      modifierPasseur: ModifierPasseur(repository),
-      supprimerPasseur: SupprimerPasseur(repository),
-    ),
+    build: () => construire(passeurId: 99),
     act: (cubit) => cubit.charger(),
     expect: () => [const FicheChargement(), isA<FicheErreur>()],
   );
@@ -87,5 +94,33 @@ void main() {
     act: (cubit) => cubit.supprimer(),
     expect: () => [const FicheSupprimee()],
     verify: (_) => expect(repository.enregistres, [brume]),
+  );
+
+  blocTest<FichePasseurCubit, FichePasseurState>(
+    'renommer est refusé à un passeur qui n’est pas propriétaire : alerte, fiche inchangée',
+    build: () => construire(role: Role.passeur),
+    seed: () => const FichePrete(passeur: corbeau),
+    act: (cubit) => cubit.renommer('Corbeau-blanc'),
+    expect: () => [
+      isA<FichePrete>()
+          .having((s) => s.passeur, 'passeur', corbeau)
+          .having((s) => s.alerte, 'alerte', contains('Accès refusé')),
+    ],
+    verify: (_) => expect(repository.enregistres.first, corbeau),
+  );
+
+  blocTest<FichePasseurCubit, FichePasseurState>(
+    'supprimer est refusé à un passeur : alerte, fiche conservée',
+    build: () => construire(role: Role.passeur),
+    seed: () => const FichePrete(passeur: corbeau),
+    act: (cubit) => cubit.supprimer(),
+    expect: () => [
+      isA<FichePrete>().having(
+        (s) => s.alerte,
+        'alerte',
+        contains('Accès refusé'),
+      ),
+    ],
+    verify: (_) => expect(repository.enregistres, hasLength(2)),
   );
 }

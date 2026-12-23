@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/roles/role.dart';
+import 'lexique.dart';
 import 'role_cubit.dart';
 
 class SelecteurDeRole extends StatelessWidget {
@@ -14,7 +15,7 @@ class SelecteurDeRole extends StatelessWidget {
       builder: (context, role) => SegmentedButton<Role>(
         segments: [
           for (final r in Role.values)
-            ButtonSegment(value: r, label: Text(r.libelle)),
+            ButtonSegment(value: r, label: Text(Lexique.role(r))),
         ],
         selected: {role},
         onSelectionChanged: (choix) =>

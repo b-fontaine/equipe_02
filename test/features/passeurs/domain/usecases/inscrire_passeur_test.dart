@@ -1,6 +1,9 @@
 // Tests du cas d'usage InscrirePasseur : un passeur naît au rang 1 avec le souffle de sa voie.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projet_fil_rouge/core/domain/erreur_metier.dart';
+import 'package:projet_fil_rouge/core/domain/roles/require_role.dart';
+import 'package:projet_fil_rouge/core/domain/roles/role.dart';
+import 'package:projet_fil_rouge/core/domain/roles/utilisateur_courant.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/voie.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/usecases/inscrire_passeur.dart';
 
@@ -12,7 +15,23 @@ void main() {
 
   setUp(() {
     repository = FaussePasseursRepository();
-    inscrire = InscrirePasseur(repository);
+    inscrire = InscrirePasseur(
+      repository,
+      UtilisateurCourantSimule(role: Role.greffier),
+    );
+  });
+
+  test('refuse un passeur et n’enregistre rien (test de refus)', () async {
+    final parUnPasseur = InscrirePasseur(
+      repository,
+      UtilisateurCourantSimule(role: Role.passeur),
+    );
+
+    await expectLater(
+      parUnPasseur(pseudonyme: 'Corbeau-gris', voie: Voie.veneur),
+      throwsA(isA<AccesRefuse>()),
+    );
+    expect(repository.enregistres, isEmpty);
   });
 
   for (final voie in Voie.values) {

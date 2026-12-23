@@ -1,6 +1,8 @@
 // Tests du PasseursCubit avec blocTest : pour chaque action, la suite d'états attendue.
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:projet_fil_rouge/core/domain/roles/role.dart';
+import 'package:projet_fil_rouge/core/domain/roles/utilisateur_courant.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/passeur.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/voie.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/usecases/inscrire_passeur.dart';
@@ -23,9 +25,25 @@ void main() {
 
   setUp(() => repository = FaussePasseursRepository([corbeau]));
 
-  PasseursCubit construire() => PasseursCubit(
+  PasseursCubit construire({Role role = Role.greffier}) => PasseursCubit(
     lirePasseurs: LirePasseurs(repository),
-    inscrirePasseur: InscrirePasseur(repository),
+    inscrirePasseur: InscrirePasseur(
+      repository,
+      UtilisateurCourantSimule(role: role),
+    ),
+  );
+
+  blocTest<PasseursCubit, PasseursState>(
+    'inscrire est refusé à un passeur : alerte, registre inchangé',
+    build: () => construire(role: Role.passeur),
+    seed: () => const PasseursPret(passeurs: [corbeau]),
+    act: (cubit) => cubit.inscrire(pseudonyme: 'Brume-07', voie: Voie.pisteur),
+    expect: () => [
+      isA<PasseursPret>()
+          .having((s) => s.passeurs, 'passeurs', [corbeau])
+          .having((s) => s.alerte, 'alerte', contains('Accès refusé')),
+    ],
+    verify: (_) => expect(repository.enregistres, [corbeau]),
   );
 
   blocTest<PasseursCubit, PasseursState>(

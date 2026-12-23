@@ -38,30 +38,58 @@ void main() {
     expect(cles, isEmpty);
   });
 
-  test('la table jets a les colonnes attendues, en ASCII snake_case', () async {
-    final colonnes = await base.customSelect('PRAGMA table_info(jets)').get();
+  test('la table jets du squelette a disparu', () async {
+    final lignes = await base
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'jets'",
+        )
+        .get();
+
+    expect(lignes, isEmpty);
+  });
+
+  test('la table passeurs a les colonnes attendues, en ASCII snake_case', () async {
+    final colonnes = await base
+        .customSelect('PRAGMA table_info(passeurs)')
+        .get();
 
     expect(colonnes.map((c) => c.read<String>('name')), [
       'id',
-      'valeur',
-      'dd',
-      'reussi',
-      'lance_le',
+      'pseudonyme',
+      'voie',
+      'rang',
+      'renom',
+      'souffle_actuel',
+      'proprietaire_id',
     ]);
   });
 
-  test('la base refuse un jet de valeur 0', () async {
-    final insertion = base
-        .into(base.jets)
-        .insert(
-          JetsCompanion.insert(
-            valeur: 0,
-            dd: 10,
-            reussi: false,
-            lanceLe: DateTime.utc(2026, 12, 2),
-          ),
-        );
+  PasseursCompanion passeur({String pseudonyme = 'Corbeau-gris', int rang = 1}) =>
+      PasseursCompanion.insert(
+        pseudonyme: pseudonyme,
+        voie: 'veneur',
+        rang: rang,
+        renom: 0,
+        souffleActuel: 30,
+      );
 
-    await expectLater(insertion, throwsA(isA<SqliteException>()));
+  test('la base refuse un rang hors de 1 à 5', () async {
+    await expectLater(
+      base.into(base.passeurs).insert(passeur(rang: 0)),
+      throwsA(isA<SqliteException>()),
+    );
+    await expectLater(
+      base.into(base.passeurs).insert(passeur(rang: 6)),
+      throwsA(isA<SqliteException>()),
+    );
+  });
+
+  test('la base refuse deux passeurs de même pseudonyme', () async {
+    await base.into(base.passeurs).insert(passeur());
+
+    await expectLater(
+      base.into(base.passeurs).insert(passeur()),
+      throwsA(isA<SqliteException>()),
+    );
   });
 }

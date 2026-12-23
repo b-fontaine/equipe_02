@@ -5,6 +5,7 @@ import 'package:projet_fil_rouge/core/domain/roles/role.dart';
 import 'package:projet_fil_rouge/core/domain/roles/utilisateur_courant.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/passeur.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/voie.dart';
+import 'package:projet_fil_rouge/features/passeurs/domain/usecases/accorder_repos.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/usecases/lire_passeur.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/usecases/modifier_passeur.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/usecases/supprimer_passeur.dart';
@@ -30,6 +31,14 @@ void main() {
     renom: 0,
     souffleActuel: 22,
   );
+  const epuise = Passeur(
+    id: 3,
+    pseudonyme: 'Lanterne-pâle',
+    voie: Voie.lanternier,
+    rang: 1,
+    renom: 0,
+    souffleActuel: 0,
+  );
   late FaussePasseursRepository repository;
 
   setUp(() => repository = FaussePasseursRepository([corbeau, brume]));
@@ -48,8 +57,47 @@ void main() {
       lirePasseur: LirePasseur(repository),
       modifierPasseur: ModifierPasseur(repository, utilisateur),
       supprimerPasseur: SupprimerPasseur(repository, utilisateur),
+      accorderRepos: AccorderRepos(repository, utilisateur),
     );
   }
+
+  blocTest<FichePasseurCubit, FichePasseurState>(
+    'accorder un repos remet un passeur épuisé au souffle maximum de son rang',
+    build: () {
+      repository = FaussePasseursRepository([epuise]);
+      return construire(passeurId: 3);
+    },
+    seed: () => const FichePrete(passeur: epuise),
+    act: (cubit) => cubit.accorderRepos(),
+    expect: () => [FichePrete(passeur: epuise.copyWith(souffleActuel: 16))],
+  );
+
+  blocTest<FichePasseurCubit, FichePasseurState>(
+    'accorder un repos à un passeur en forme affiche une alerte',
+    build: construire,
+    seed: () => const FichePrete(passeur: corbeau),
+    act: (cubit) => cubit.accorderRepos(),
+    expect: () => [
+      isA<FichePrete>()
+          .having((s) => s.passeur, 'passeur', corbeau)
+          .having((s) => s.alerte, 'alerte', contains('épuisé')),
+    ],
+  );
+
+  blocTest<FichePasseurCubit, FichePasseurState>(
+    'accorder un repos est refusé à un passeur : alerte, souffle inchangé',
+    build: () {
+      repository = FaussePasseursRepository([epuise]);
+      return construire(passeurId: 3, role: Role.passeur);
+    },
+    seed: () => const FichePrete(passeur: epuise),
+    act: (cubit) => cubit.accorderRepos(),
+    expect: () => [
+      isA<FichePrete>()
+          .having((s) => s.passeur.souffleActuel, 'souffle', 0)
+          .having((s) => s.alerte, 'alerte', contains('Accès refusé')),
+    ],
+  );
 
   blocTest<FichePasseurCubit, FichePasseurState>(
     'charger affiche le chargement, puis la fiche',

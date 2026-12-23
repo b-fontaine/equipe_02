@@ -22,6 +22,8 @@ class PasseursPage extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        // Les onglets cohabitent dans la même page : chaque bouton a son étiquette de transition.
+        heroTag: 'inscrire_un_passeur',
         onPressed: () => _inscrire(context),
         icon: const Icon(Icons.add),
         label: const Text(Lexique.inscrireUnPasseur),

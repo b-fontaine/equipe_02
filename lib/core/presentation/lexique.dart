@@ -1,6 +1,8 @@
 // Lexique : tous les libellés du monde affichés par plusieurs écrans. Le domaine ne connaît que les codes.
 import '../../features/passeurs/domain/entities/passeur.dart';
 import '../../features/passeurs/domain/entities/voie.dart';
+import '../../features/routes_brume/domain/entities/nature_peril.dart';
+import '../../features/routes_brume/domain/entities/route_brume.dart';
 import '../domain/roles/require_role.dart';
 import '../domain/roles/role.dart';
 
@@ -35,6 +37,31 @@ abstract final class Lexique {
       'Ce registre ne contient que des pseudonymes fictifs, conservés le temps '
       'd’une saison des brumes. Vous pouvez demander au greffe l’effacement '
       'd’une fiche (art. 13 et 17 du RGPD).';
+
+  static const titreRoutes = 'Routes ouvertes';
+  static const aucuneRoute = 'Aucune route ouverte.';
+  static const ouvrirUneRoute = 'Ouvrir une route';
+  static const nouvelleRoute = 'Nouvelle route';
+  static const ouvrir = 'Ouvrir';
+  static const natureDuPeril = 'Nature du péril';
+  static const peril = 'Péril';
+  static const usure = 'Usure';
+  static const renomPromis = 'Renom promis';
+  static const ongletPasseurs = 'Passeurs';
+  static const ongletRoutes = 'Routes';
+  static const nombreInvalide = 'Saisissez un nombre entier.';
+
+  static String nature(NaturePeril nature) => switch (nature) {
+    NaturePeril.bete => 'Bête',
+    NaturePeril.terrain => 'Terrain',
+    NaturePeril.mirage => 'Mirage',
+    NaturePeril.faction => 'Faction',
+  };
+
+  /// Ligne de résumé d'une route : nature, péril, usure et renom promis.
+  static String resumeRoute(RouteBrume route) =>
+      '${nature(route.nature)} · Péril ${route.peril} · '
+      'Usure ${route.usure} · Renom promis ${route.renomPromis}';
 
   static String role(Role role) => switch (role) {
     Role.greffier => 'Greffier',

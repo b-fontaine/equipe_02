@@ -26,6 +26,18 @@ Future<void> inscrirePasseurALEcran(
   await tester.pumpAndSettle();
 }
 
+/// Depuis le registre : lance l'import et attend le rapport.
+Future<void> importerLeFichierCsvALEcran(WidgetTester tester) async {
+  await tester.tap(find.text('Importer des passeurs (CSV)'));
+  await tester.pumpAndSettle();
+}
+
+/// Ferme le rapport d'import.
+Future<void> fermerLeRapportDImportALEcran(WidgetTester tester) async {
+  await tester.tap(find.text('Fermer'));
+  await tester.pumpAndSettle();
+}
+
 /// Depuis le registre vide : charge le jeu de démonstration.
 Future<void> chargerLeJeuDeDemonstrationALEcran(WidgetTester tester) async {
   await tester.tap(find.text('Charger le jeu de démonstration'));

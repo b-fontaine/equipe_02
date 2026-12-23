@@ -1,8 +1,14 @@
-// L'issue d'une traversée : passage tenu ou rompu.
+// L'issue d'une traversée : passage tenu ou rompu, dont les deux lunes franches.
 
 enum IssueTraversee {
   tenue('tenue'),
-  rompue('rompue');
+  rompue('rompue'),
+
+  /// Éclat de 20 : le passage est tenu quel que soit le total.
+  tenuePleineLune('tenue_pleine_lune'),
+
+  /// Éclat de 1 : le passage est rompu quel que soit le total.
+  rompueLuneNoire('rompue_lune_noire');
 
   const IssueTraversee(this.code);
 
@@ -17,5 +23,5 @@ enum IssueTraversee {
     return null;
   }
 
-  bool get estTenue => this == tenue;
+  bool get estTenue => this == tenue || this == tenuePleineLune;
 }

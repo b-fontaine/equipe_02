@@ -66,6 +66,8 @@ abstract final class Lexique {
   static String issue(IssueTraversee issue) => switch (issue) {
     IssueTraversee.tenue => 'Passage tenu',
     IssueTraversee.rompue => 'Passage rompu',
+    IssueTraversee.tenuePleineLune => 'Passage tenu (pleine cendrelune)',
+    IssueTraversee.rompueLuneNoire => 'Passage rompu (lune noire)',
   };
 
   /// Résultat du dernier jugement, affiché en grand.

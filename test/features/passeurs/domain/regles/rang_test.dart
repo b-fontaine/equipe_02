@@ -21,4 +21,38 @@ void main() {
       });
     }
   });
+
+  group('renomAvantProchainRang', () {
+    for (final (renom, reste) in [
+      (0, 100),
+      (99, 1),
+      (100, 200),
+      (299, 1),
+      (999, 1),
+      (1000, null),
+      (1500, null),
+    ]) {
+      test('un renom de $renom : $reste avant le prochain rang', () {
+        expect(renomAvantProchainRang(renom), reste);
+      });
+    }
+  });
+
+  group('vaChangerDeRang', () {
+    for (final (renom, attendu) in [
+      (0, false),
+      (79, false),
+      (80, true),
+      (99, true),
+      (100, false),
+      (280, true),
+      (979, false),
+      (980, true),
+      (1000, false),
+    ]) {
+      test('un renom de $renom : $attendu', () {
+        expect(vaChangerDeRang(renom), attendu);
+      });
+    }
+  });
 }

@@ -12,4 +12,7 @@ abstract interface class TraverseesRepository {
 
   /// Toutes les traversées, les plus récentes d'abord.
   Future<List<Traversee>> lireToutes();
+
+  /// Les traversées d'un seul passeur, les plus récentes d'abord.
+  Future<List<Traversee>> lireDuPasseur(int passeurId);
 }

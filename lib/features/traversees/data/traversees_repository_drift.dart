@@ -46,12 +46,21 @@ class TraverseesRepositoryDrift implements TraverseesRepository {
   });
 
   @override
-  Future<List<Traversee>> lireToutes() async {
+  Future<List<Traversee>> lireToutes() => _lire();
+
+  @override
+  Future<List<Traversee>> lireDuPasseur(int passeurId) =>
+      _lire(passeurId: passeurId);
+
+  Future<List<Traversee>> _lire({int? passeurId}) async {
     final requete = _base.select(_base.traversees)
       ..orderBy([
         (t) => OrderingTerm.desc(t.jugeLe),
         (t) => OrderingTerm.desc(t.id),
       ]);
+    if (passeurId != null) {
+      requete.where((t) => t.passeurId.equals(passeurId));
+    }
     final lignes = await requete.get();
     return lignes.map(_versEntite).toList();
   }

@@ -1,5 +1,6 @@
 // Lexique : tous les libellés du monde affichés par plusieurs écrans. Le domaine ne connaît que les codes.
 import '../../features/passeurs/domain/entities/passeur.dart';
+import '../../features/passeurs/domain/entities/surveillance.dart';
 import '../../features/passeurs/domain/entities/voie.dart';
 import '../../features/routes_brume/domain/entities/nature_peril.dart';
 import '../../features/routes_brume/domain/entities/route_brume.dart';
@@ -132,6 +133,30 @@ abstract final class Lexique {
       '${voie(passeur.voie)} · Rang ${passeur.rang} · '
       'Souffle ${passeur.souffleActuel}'
       '${passeur.souffleActuel == 0 ? ' · $epuise' : ''}';
+
+  static const aSurveiller = 'À surveiller';
+  static const rienASurveiller = 'Aucun passeur à surveiller.';
+  static const historiqueDesTraversees = 'Historique des traversées';
+  static const aucuneTraverseePourCePasseur =
+      'Aucune traversée pour ce passeur.';
+
+  /// Passeurs épuisés, par pseudonyme.
+  static String epuises(List<Passeur> passeurs) =>
+      'Épuisés : ${passeurs.map((p) => p.pseudonyme).join(', ')}';
+
+  /// Passeurs proches d'un nouveau rang, avec le renom qui leur manque.
+  static String prochesDuRang(List<PasseurProche> proches) =>
+      'Proches d’un nouveau rang : '
+      '${proches.map((p) => '${p.passeur.pseudonyme} (encore ${p.renomRestant})').join(', ')}';
+
+  static String numeroDeRoute(int id) => 'Route n° $id';
+
+  /// Détail d'une ligne de l'historique d'un passeur.
+  static String detailHistorique(Traversee traversee) =>
+      'Éclat ${traversee.eclat} · Total ${traversee.total} · '
+      'Souffle perdu ${traversee.soufflePerdu} · '
+      'Renom gagné ${traversee.renomGagne}'
+      '${traversee.rangApres == traversee.rangAvant ? '' : ' · Rang ${traversee.rangAvant} → ${traversee.rangApres}'}';
 
   static const epuise = 'Épuisé';
   static const accorderUnRepos = 'Accorder un repos';

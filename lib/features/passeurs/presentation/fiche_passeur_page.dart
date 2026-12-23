@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/presentation/lexique.dart';
 import '../../../core/presentation/selecteur_de_role.dart';
+import '../../traversees/presentation/historique_du_passeur.dart';
 import '../domain/entities/passeur.dart';
 import 'fiche_passeur_cubit.dart';
 import 'fiche_passeur_state.dart';
@@ -99,6 +100,8 @@ class _Fiche extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: 24),
+        HistoriqueDuPasseur(passeurId: passeur.id!),
       ],
     );
   }

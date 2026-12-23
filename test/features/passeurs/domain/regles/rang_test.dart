@@ -38,6 +38,22 @@ void main() {
     }
   });
 
+  group('progressionVersProchainRang', () {
+    for (final (renom, progression) in [
+      (0, 0.0),
+      (50, 0.5),
+      (100, 0.0),
+      (200, 0.5),
+      (450, 0.5),
+      (1000, 1.0),
+      (5000, 1.0),
+    ]) {
+      test('un renom de $renom : $progression', () {
+        expect(progressionVersProchainRang(renom), progression);
+      });
+    }
+  });
+
   group('vaChangerDeRang', () {
     for (final (renom, attendu) in [
       (0, false),

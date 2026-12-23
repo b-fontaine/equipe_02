@@ -65,7 +65,11 @@ void main() {
       );
 
       final passeurs = await repository.lireTous();
-      expect(passeurs.map((p) => p.proprietaireId), ['pseudo-demo-1', null]);
+      // Le repository trie par pseudonyme : Brume-07 (sans propriétaire) vient avant Corbeau-gris.
+      expect(passeurs.map((p) => (p.pseudonyme, p.proprietaireId)), [
+        ('Brume-07', null),
+        ('Corbeau-gris', 'pseudo-demo-1'),
+      ]);
     });
   });
 

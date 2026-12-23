@@ -6,8 +6,11 @@ import '../../features/demonstration/domain/services/source_de_demonstration.dar
 import '../../features/demonstration/domain/usecases/charger_jeu_de_demonstration.dart';
 import '../../features/demonstration/presentation/demonstration_cubit.dart';
 import '../../features/passeurs/data/passeurs_repository_drift.dart';
+import '../../features/passeurs/data/selecteur_de_fichier_picker.dart';
 import '../../features/passeurs/domain/repositories/passeurs_repository.dart';
+import '../../features/passeurs/domain/services/selecteur_de_fichier_csv.dart';
 import '../../features/passeurs/domain/usecases/accorder_repos.dart';
+import '../../features/passeurs/domain/usecases/importer_passeurs_csv.dart';
 import '../../features/passeurs/domain/usecases/inscrire_passeur.dart';
 import '../../features/passeurs/domain/usecases/lire_passeur.dart';
 import '../../features/passeurs/domain/usecases/lire_passeurs.dart';
@@ -15,6 +18,7 @@ import '../../features/passeurs/domain/usecases/lire_passeurs_a_surveiller.dart'
 import '../../features/passeurs/domain/usecases/modifier_passeur.dart';
 import '../../features/passeurs/domain/usecases/supprimer_passeur.dart';
 import '../../features/passeurs/presentation/fiche_passeur_cubit.dart';
+import '../../features/passeurs/presentation/import_csv_cubit.dart';
 import '../../features/passeurs/presentation/passeurs_cubit.dart';
 import '../../features/passeurs/presentation/surveillance_cubit.dart';
 import '../../features/routes_brume/data/routes_repository_drift.dart';
@@ -37,10 +41,12 @@ import '../presentation/role_cubit.dart';
 
 final sl = GetIt.instance;
 
-/// Enregistre toutes les pièces. Les tests peuvent fournir leur base et leur source de démonstration.
+/// Enregistre toutes les pièces. Les tests peuvent fournir leur base, leur source de démonstration
+/// et leur sélecteur de fichier CSV.
 void configurerDependances({
   BaseDeDonnees? base,
   SourceDeDemonstration? source,
+  SelecteurDeFichierCsv? selecteurCsv,
 }) {
   // Commun : base de données, horloge et utilisateur courant simulé.
   sl.registerLazySingleton<BaseDeDonnees>(
@@ -67,6 +73,15 @@ void configurerDependances({
   sl.registerFactory<ModifierPasseur>(() => ModifierPasseur(sl(), sl()));
   sl.registerFactory<SupprimerPasseur>(() => SupprimerPasseur(sl(), sl()));
   sl.registerFactory<AccorderRepos>(() => AccorderRepos(sl(), sl()));
+  sl.registerLazySingleton<SelecteurDeFichierCsv>(
+    () => selecteurCsv ?? SelecteurDeFichierPicker(),
+  );
+  sl.registerFactory<ImporterPasseursCsv>(
+    () => ImporterPasseursCsv(sl(), sl(), sl()),
+  );
+  sl.registerFactory<ImportCsvCubit>(
+    () => ImportCsvCubit(importerPasseursCsv: sl()),
+  );
   sl.registerFactory<LirePasseursASurveiller>(
     () => LirePasseursASurveiller(sl()),
   );

@@ -3,6 +3,7 @@ import '../../features/demonstration/domain/usecases/charger_jeu_de_demonstratio
 import '../../features/passeurs/domain/entities/passeur.dart';
 import '../../features/passeurs/domain/entities/surveillance.dart';
 import '../../features/passeurs/domain/entities/voie.dart';
+import '../../features/passeurs/domain/usecases/importer_passeurs_csv.dart';
 import '../../features/routes_brume/domain/entities/nature_peril.dart';
 import '../../features/routes_brume/domain/entities/route_brume.dart';
 import '../../features/traversees/domain/entities/issue_traversee.dart';
@@ -136,6 +137,20 @@ abstract final class Lexique {
       '${passeur.souffleActuel == 0 ? ' · $epuise' : ''}';
 
   static const aSurveiller = 'À surveiller';
+  static const importerDesPasseursCsv = 'Importer des passeurs (CSV)';
+  static const rapportDImport = 'Rapport d’import';
+  static const fermer = 'Fermer';
+
+  /// Résumé du rapport d'import, avec les accords au pluriel.
+  static String resumeImport(RapportImport rapport) {
+    final n = rapport.importes;
+    final m = rapport.rejetees.length;
+    return '$n passeur${n > 1 ? 's' : ''} importé${n > 1 ? 's' : ''}, '
+        '$m ligne${m > 1 ? 's' : ''} rejetée${m > 1 ? 's' : ''}';
+  }
+
+  static String ligneRejetee(LigneRejetee ligne) =>
+      'Ligne ${ligne.numero} : ${ligne.motif}';
   static const chargerLeJeuDeDemonstration = 'Charger le jeu de démonstration';
 
   static String jeuCharge(ResumeDemonstration resume) =>

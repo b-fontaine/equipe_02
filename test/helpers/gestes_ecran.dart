@@ -18,3 +18,32 @@ Future<void> inscrirePasseurALEcran(
   await tester.tap(find.text('Inscrire'));
   await tester.pumpAndSettle();
 }
+
+/// Ouvre la fiche du passeur dont le pseudonyme est affiché dans le registre.
+Future<void> ouvrirLaFicheDe(WidgetTester tester, String pseudonyme) async {
+  await tester.tap(find.text(pseudonyme));
+  await tester.pumpAndSettle();
+}
+
+/// Depuis la fiche : ouvre le formulaire de modification du pseudonyme et le valide.
+Future<void> renommerLePasseurALEcran(
+  WidgetTester tester,
+  String nouveauPseudonyme,
+) async {
+  await tester.tap(find.text('Modifier le pseudonyme'));
+  await tester.pumpAndSettle();
+  await tester.enterText(
+    find.byKey(const Key('champ_nouveau_pseudonyme')),
+    nouveauPseudonyme,
+  );
+  await tester.tap(find.text('Enregistrer'));
+  await tester.pumpAndSettle();
+}
+
+/// Depuis la fiche : demande la suppression et la confirme.
+Future<void> supprimerLaFicheALEcran(WidgetTester tester) async {
+  await tester.tap(find.text('Supprimer la fiche'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Supprimer'));
+  await tester.pumpAndSettle();
+}

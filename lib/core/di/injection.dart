@@ -4,7 +4,11 @@ import 'package:get_it/get_it.dart';
 import '../../features/passeurs/data/passeurs_repository_drift.dart';
 import '../../features/passeurs/domain/repositories/passeurs_repository.dart';
 import '../../features/passeurs/domain/usecases/inscrire_passeur.dart';
+import '../../features/passeurs/domain/usecases/lire_passeur.dart';
 import '../../features/passeurs/domain/usecases/lire_passeurs.dart';
+import '../../features/passeurs/domain/usecases/modifier_passeur.dart';
+import '../../features/passeurs/domain/usecases/supprimer_passeur.dart';
+import '../../features/passeurs/presentation/fiche_passeur_cubit.dart';
 import '../../features/passeurs/presentation/passeurs_cubit.dart';
 import '../data/base_de_donnees.dart';
 import '../data/horloge_systeme.dart';
@@ -37,7 +41,18 @@ void configurerDependances({BaseDeDonnees? base}) {
   );
   sl.registerFactory<LirePasseurs>(() => LirePasseurs(sl()));
   sl.registerFactory<InscrirePasseur>(() => InscrirePasseur(sl()));
+  sl.registerFactory<LirePasseur>(() => LirePasseur(sl()));
+  sl.registerFactory<ModifierPasseur>(() => ModifierPasseur(sl()));
+  sl.registerFactory<SupprimerPasseur>(() => SupprimerPasseur(sl()));
   sl.registerFactory<PasseursCubit>(
     () => PasseursCubit(lirePasseurs: sl(), inscrirePasseur: sl()),
+  );
+  sl.registerFactoryParam<FichePasseurCubit, int, void>(
+    (passeurId, _) => FichePasseurCubit(
+      passeurId: passeurId,
+      lirePasseur: sl(),
+      modifierPasseur: sl(),
+      supprimerPasseur: sl(),
+    ),
   );
 }

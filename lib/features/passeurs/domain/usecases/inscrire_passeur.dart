@@ -2,12 +2,11 @@
 import '../../../../core/domain/erreur_metier.dart';
 import '../entities/passeur.dart';
 import '../entities/voie.dart';
+import '../regles/pseudonyme.dart';
 import '../repositories/passeurs_repository.dart';
 
 class InscrirePasseur {
   InscrirePasseur(this._repository);
-
-  static const longueurMaximale = 40;
 
   final PasseursRepository _repository;
 
@@ -16,14 +15,7 @@ class InscrirePasseur {
     required Voie voie,
     String? proprietaireId,
   }) async {
-    final propre = pseudonyme.trim();
-    if (propre.isEmpty || propre.length > longueurMaximale) {
-      throw const ErreurMetier(
-        code: 'pseudonyme_invalide',
-        message:
-            'Le pseudonyme doit comporter de 1 à $longueurMaximale caractères.',
-      );
-    }
+    final propre = normaliserPseudonyme(pseudonyme);
     if (await _repository.existePseudonyme(propre)) {
       throw const ErreurMetier(
         code: 'pseudonyme_deja_pris',

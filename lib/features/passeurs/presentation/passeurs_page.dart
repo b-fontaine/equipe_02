@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/presentation/lexique.dart';
 import '../../../core/presentation/selecteur_de_role.dart';
 import '../domain/entities/voie.dart';
+import 'fiche_passeur_page.dart';
 import 'passeurs_cubit.dart';
 import 'passeurs_state.dart';
 
@@ -63,6 +64,14 @@ class _Contenu extends StatelessWidget {
 
   final PasseursPret state;
 
+  Future<void> _ouvrirLaFiche(BuildContext context, int id) async {
+    final cubit = context.read<PasseursCubit>();
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => FichePasseurPage(passeurId: id)),
+    );
+    await cubit.charger();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -77,6 +86,7 @@ class _Contenu extends StatelessWidget {
                       ListTile(
                         title: Text(passeur.pseudonyme),
                         subtitle: Text(Lexique.resume(passeur)),
+                        onTap: () => _ouvrirLaFiche(context, passeur.id!),
                       ),
                   ],
                 ),

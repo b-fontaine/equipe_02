@@ -68,4 +68,42 @@ void main() {
     expect(await repository.existePseudonyme('Corbeau-gris'), isTrue);
     expect(await repository.existePseudonyme('Autre'), isFalse);
   });
+
+  test('lire renvoie la fiche, ou null si elle n’existe pas', () async {
+    final cree = await repository.ajouter(nouveau);
+
+    expect(await repository.lire(cree.id!), cree);
+    expect(await repository.lire(cree.id! + 1), isNull);
+  });
+
+  test('mettreAJour enregistre les nouvelles valeurs de la fiche', () async {
+    final cree = await repository.ajouter(nouveau);
+
+    await repository.mettreAJour(
+      cree.copyWith(
+        pseudonyme: 'Corbeau-blanc',
+        rang: 2,
+        renom: 120,
+        souffleActuel: 12,
+      ),
+    );
+
+    final relu = await repository.lire(cree.id!);
+    expect(relu?.pseudonyme, 'Corbeau-blanc');
+    expect(relu?.rang, 2);
+    expect(relu?.renom, 120);
+    expect(relu?.souffleActuel, 12);
+    expect(relu?.proprietaireId, 'pseudo-demo-1');
+  });
+
+  test('supprimer retire la fiche et laisse les autres', () async {
+    final cree = await repository.ajouter(nouveau);
+    final autre = await repository.ajouter(
+      nouveau.copyWith(pseudonyme: 'Brume-07'),
+    );
+
+    await repository.supprimer(cree.id!);
+
+    expect(await repository.lireTous(), [autre]);
+  });
 }

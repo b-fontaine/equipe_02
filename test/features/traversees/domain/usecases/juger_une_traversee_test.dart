@@ -1,0 +1,105 @@
+// Tests du cas d'usage JugerUneTraversee : lit le passeur et la route, juge, enregistre la traversée.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:projet_fil_rouge/core/domain/erreur_metier.dart';
+import 'package:projet_fil_rouge/core/domain/roles/require_role.dart';
+import 'package:projet_fil_rouge/core/domain/roles/role.dart';
+import 'package:projet_fil_rouge/core/domain/roles/utilisateur_courant.dart';
+import 'package:projet_fil_rouge/features/passeurs/domain/entities/passeur.dart';
+import 'package:projet_fil_rouge/features/passeurs/domain/entities/voie.dart';
+import 'package:projet_fil_rouge/features/routes_brume/domain/entities/nature_peril.dart';
+import 'package:projet_fil_rouge/features/routes_brume/domain/entities/route_brume.dart';
+import 'package:projet_fil_rouge/features/traversees/domain/entities/issue_traversee.dart';
+import 'package:projet_fil_rouge/features/traversees/domain/usecases/juger_une_traversee.dart';
+
+import '../../../../helpers/fausses_pieces.dart';
+
+void main() {
+  const veneur = Passeur(
+    id: 1,
+    pseudonyme: 'Corbeau-gris',
+    voie: Voie.veneur,
+    rang: 1,
+    renom: 0,
+    souffleActuel: 30,
+  );
+  const route = RouteBrume(
+    id: 7,
+    nature: NaturePeril.bete,
+    peril: 17,
+    usure: 3,
+    renomPromis: 20,
+  );
+  final instant = DateTime.utc(2026, 12, 23, 9);
+  late FaussePasseursRepository passeurs;
+  late FausseTraverseesRepository traversees;
+
+  setUp(() {
+    passeurs = FaussePasseursRepository([veneur]);
+    traversees = FausseTraverseesRepository(passeurs);
+  });
+
+  JugerUneTraversee construire(Role role) => JugerUneTraversee(
+    passeurs: passeurs,
+    routes: FausseRoutesRepository([route]),
+    traversees: traversees,
+    utilisateur: UtilisateurCourantSimule(role: role),
+    horloge: FausseHorloge(instant),
+  );
+
+  Matcher refusAvecCode(String code) =>
+      throwsA(isA<ErreurMetier>().having((e) => e.code, 'code', code));
+
+  test(
+    'juge la traversée et l’enregistre avec son total et son issue',
+    () async {
+      final traversee = await construire(Role.greffier)(
+        passeurId: 1,
+        routeId: 7,
+        eclat: 11,
+      );
+
+      expect(traversee.id, isNotNull);
+      expect(traversee.passeurId, 1);
+      expect(traversee.routeId, 7);
+      expect(traversee.eclat, 11);
+      expect(traversee.total, 17);
+      expect(traversee.issue, IssueTraversee.tenue);
+      expect(traversees.enregistrees, [traversee]);
+    },
+  );
+
+  test('date la traversée avec l’horloge injectée, en UTC', () async {
+    final traversee = await construire(Role.greffier)(
+      passeurId: 1,
+      routeId: 7,
+      eclat: 10,
+    );
+
+    expect(traversee.jugeLe, instant);
+    expect(traversee.issue, IssueTraversee.rompue);
+  });
+
+  test('refuse un passeur et n’enregistre rien (test de refus)', () async {
+    await expectLater(
+      construire(Role.passeur)(passeurId: 1, routeId: 7, eclat: 11),
+      throwsA(isA<AccesRefuse>()),
+    );
+    expect(traversees.enregistrees, isEmpty);
+  });
+
+  test('refuse un passeur inconnu', () async {
+    await expectLater(
+      construire(Role.greffier)(passeurId: 99, routeId: 7, eclat: 11),
+      refusAvecCode('passeur_introuvable'),
+    );
+    expect(traversees.enregistrees, isEmpty);
+  });
+
+  test('refuse une route inconnue', () async {
+    await expectLater(
+      construire(Role.greffier)(passeurId: 1, routeId: 99, eclat: 11),
+      refusAvecCode('route_introuvable'),
+    );
+    expect(traversees.enregistrees, isEmpty);
+  });
+}

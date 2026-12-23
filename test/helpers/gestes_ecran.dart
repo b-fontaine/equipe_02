@@ -32,6 +32,12 @@ Future<void> allerAuxRoutesALEcran(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Ouvre l'onglet « Traversées » de la barre de navigation.
+Future<void> allerAuxTraverseesALEcran(WidgetTester tester) async {
+  await tester.tap(find.text('Traversées'));
+  await tester.pumpAndSettle();
+}
+
 /// Ouvre le formulaire d'une route, le remplit et le valide.
 Future<void> ouvrirUneRouteALEcran(
   WidgetTester tester, {
@@ -53,6 +59,26 @@ Future<void> ouvrirUneRouteALEcran(
     '$renomPromis',
   );
   await tester.tap(find.text('Ouvrir'));
+  await tester.pumpAndSettle();
+}
+
+/// Depuis l'onglet « Traversées » : choisit le passeur et la route, saisit l'éclat, puis juge.
+Future<void> jugerUneTraverseeALEcran(
+  WidgetTester tester, {
+  required String pseudonyme,
+  required int numeroRoute,
+  required int eclat,
+}) async {
+  await tester.tap(find.byKey(const Key('champ_passeur')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(pseudonyme).last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('champ_route')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.textContaining('Route n° $numeroRoute ·').last);
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(const Key('champ_eclat')), '$eclat');
+  await tester.tap(find.text('Juger la traversée'));
   await tester.pumpAndSettle();
 }
 

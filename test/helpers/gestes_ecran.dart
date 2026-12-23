@@ -26,6 +26,36 @@ Future<void> inscrirePasseurALEcran(
   await tester.pumpAndSettle();
 }
 
+/// Ouvre l'onglet « Routes » de la barre de navigation.
+Future<void> allerAuxRoutesALEcran(WidgetTester tester) async {
+  await tester.tap(find.text('Routes'));
+  await tester.pumpAndSettle();
+}
+
+/// Ouvre le formulaire d'une route, le remplit et le valide.
+Future<void> ouvrirUneRouteALEcran(
+  WidgetTester tester, {
+  required String libelleNature,
+  required int peril,
+  required int usure,
+  required int renomPromis,
+}) async {
+  await tester.tap(find.text('Ouvrir une route'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const Key('champ_nature')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(libelleNature).last);
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(const Key('champ_peril')), '$peril');
+  await tester.enterText(find.byKey(const Key('champ_usure')), '$usure');
+  await tester.enterText(
+    find.byKey(const Key('champ_renom_promis')),
+    '$renomPromis',
+  );
+  await tester.tap(find.text('Ouvrir'));
+  await tester.pumpAndSettle();
+}
+
 /// Choisit un rôle dans le sélecteur de la barre de titre.
 Future<void> choisirLeRoleALEcran(
   WidgetTester tester,

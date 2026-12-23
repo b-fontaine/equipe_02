@@ -49,6 +49,52 @@ void main() {
   });
 
   test(
+    'la table routes a les colonnes attendues, en ASCII snake_case',
+    () async {
+      final colonnes = await base
+          .customSelect('PRAGMA table_info(routes)')
+          .get();
+
+      expect(colonnes.map((c) => c.read<String>('name')), [
+        'id',
+        'nature',
+        'peril',
+        'usure',
+        'renom_promis',
+      ]);
+    },
+  );
+
+  RoutesCompanion route({
+    int peril = 17,
+    int usure = 3,
+    int renomPromis = 20,
+  }) => RoutesCompanion.insert(
+    nature: 'bete',
+    peril: peril,
+    usure: usure,
+    renomPromis: renomPromis,
+  );
+
+  test('la base refuse un péril inférieur à 1', () async {
+    await expectLater(
+      base.into(base.routes).insert(route(peril: 0)),
+      throwsA(isA<SqliteException>()),
+    );
+  });
+
+  test('la base refuse une usure ou un renom promis négatif', () async {
+    await expectLater(
+      base.into(base.routes).insert(route(usure: -1)),
+      throwsA(isA<SqliteException>()),
+    );
+    await expectLater(
+      base.into(base.routes).insert(route(renomPromis: -1)),
+      throwsA(isA<SqliteException>()),
+    );
+  });
+
+  test(
     'la table passeurs a les colonnes attendues, en ASCII snake_case',
     () async {
       final colonnes = await base

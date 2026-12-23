@@ -2,11 +2,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'accueil_page.dart';
 import 'core/di/injection.dart';
 import 'core/presentation/lexique.dart';
 import 'core/presentation/role_cubit.dart';
 import 'features/passeurs/presentation/passeurs_cubit.dart';
-import 'features/passeurs/presentation/passeurs_page.dart';
+import 'features/routes_brume/presentation/routes_cubit.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -17,6 +18,7 @@ class App extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => sl<RoleCubit>()),
         BlocProvider(create: (_) => sl<PasseursCubit>()..charger()),
+        BlocProvider(create: (_) => sl<RoutesCubit>()..charger()),
       ],
       child: MaterialApp(
         title: Lexique.titreRegistre,
@@ -25,7 +27,7 @@ class App extends StatelessWidget {
         locale: const Locale('fr', 'FR'),
         supportedLocales: const [Locale('fr', 'FR')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: const PasseursPage(),
+        home: const AccueilPage(),
       ),
     );
   }

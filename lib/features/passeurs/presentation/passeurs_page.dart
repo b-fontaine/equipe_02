@@ -11,8 +11,11 @@ import '../../demonstration/presentation/demonstration_state.dart';
 import '../../routes_brume/presentation/routes_cubit.dart';
 import '../../traversees/presentation/traversees_cubit.dart';
 import '../domain/entities/voie.dart';
+import '../domain/usecases/importer_passeurs_csv.dart';
 import 'bandeau_surveillance.dart';
 import 'fiche_passeur_page.dart';
+import 'import_csv_cubit.dart';
+import 'import_csv_state.dart';
 import 'passeurs_cubit.dart';
 import 'passeurs_state.dart';
 import 'surveillance_cubit.dart';
@@ -33,9 +36,28 @@ class PasseursPage extends StatelessWidget {
         BlocListener<DemonstrationCubit, DemonstrationState>(
           listener: _surDemonstration,
         ),
+        BlocListener<ImportCsvCubit, ImportCsvState>(listener: _surImport),
       ],
       child: _page(context),
     );
+  }
+
+  void _surImport(BuildContext context, ImportCsvState state) {
+    switch (state) {
+      case ImportTermine(:final rapport):
+        unawaited(context.read<PasseursCubit>().charger());
+        unawaited(
+          showDialog<void>(
+            context: context,
+            builder: (_) => _RapportDImport(rapport),
+          ),
+        );
+      case ImportRefuse(:final message):
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
+      case ImportAucun() || ImportEnCours():
+        break;
+    }
   }
 
   void _surDemonstration(BuildContext context, DemonstrationState state) {
@@ -129,6 +151,17 @@ class _Contenu extends StatelessWidget {
       crossAxisAlignment: .stretch,
       children: [
         const BandeauSurveillance(),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const .fromLTRB(16, 8, 16, 0),
+            child: OutlinedButton.icon(
+              onPressed: context.read<ImportCsvCubit>().importer,
+              icon: const Icon(Icons.upload_file),
+              label: const Text(Lexique.importerDesPasseursCsv),
+            ),
+          ),
+        ),
         Expanded(
           child: state.passeurs.isEmpty
               ? Center(
@@ -161,6 +194,36 @@ class _Contenu extends StatelessWidget {
             Lexique.mentionInformation,
             style: Theme.of(context).textTheme.bodySmall,
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RapportDImport extends StatelessWidget {
+  const _RapportDImport(this.rapport);
+
+  final RapportImport rapport;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text(Lexique.rapportDImport),
+      content: SizedBox(
+        width: 480,
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Text(Lexique.resumeImport(rapport)),
+            for (final ligne in rapport.rejetees)
+              Text(Lexique.ligneRejetee(ligne)),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text(Lexique.fermer),
         ),
       ],
     );

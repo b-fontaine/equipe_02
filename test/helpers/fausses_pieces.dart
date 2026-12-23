@@ -2,12 +2,23 @@
 import 'package:projet_fil_rouge/core/domain/services/horloge.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/passeur.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/repositories/passeurs_repository.dart';
+import 'package:projet_fil_rouge/features/passeurs/domain/services/selecteur_de_fichier_csv.dart';
 import 'package:projet_fil_rouge/features/demonstration/domain/entities/plan_de_demonstration.dart';
 import 'package:projet_fil_rouge/features/demonstration/domain/services/source_de_demonstration.dart';
 import 'package:projet_fil_rouge/features/routes_brume/domain/entities/route_brume.dart';
 import 'package:projet_fil_rouge/features/routes_brume/domain/repositories/routes_repository.dart';
 import 'package:projet_fil_rouge/features/traversees/domain/entities/traversee.dart';
 import 'package:projet_fil_rouge/features/traversees/domain/repositories/traversees_repository.dart';
+
+/// Sélecteur de fichier CSV qui « choisit » un contenu fixé par le test (null : choix annulé).
+class FausseSelecteurDeFichierCsv implements SelecteurDeFichierCsv {
+  FausseSelecteurDeFichierCsv([this.contenu]);
+
+  String? contenu;
+
+  @override
+  Future<String?> choisir() async => contenu;
+}
 
 /// Source de démonstration qui renvoie toujours le même petit plan.
 class FausseSourceDeDemonstration implements SourceDeDemonstration {

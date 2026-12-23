@@ -1,4 +1,5 @@
 // Lexique : tous les libellés du monde affichés par plusieurs écrans. Le domaine ne connaît que les codes.
+import '../../features/demonstration/domain/usecases/charger_jeu_de_demonstration.dart';
 import '../../features/passeurs/domain/entities/passeur.dart';
 import '../../features/passeurs/domain/entities/surveillance.dart';
 import '../../features/passeurs/domain/entities/voie.dart';
@@ -135,6 +136,11 @@ abstract final class Lexique {
       '${passeur.souffleActuel == 0 ? ' · $epuise' : ''}';
 
   static const aSurveiller = 'À surveiller';
+  static const chargerLeJeuDeDemonstration = 'Charger le jeu de démonstration';
+
+  static String jeuCharge(ResumeDemonstration resume) =>
+      'Jeu de démonstration chargé : ${resume.passeurs} passeurs, '
+      '${resume.routes} routes, ${resume.traversees} traversées.';
   static const rienASurveiller = 'Aucun passeur à surveiller.';
   static const historiqueDesTraversees = 'Historique des traversées';
   static const aucuneTraverseePourCePasseur =

@@ -6,6 +6,7 @@ import 'accueil_page.dart';
 import 'core/di/injection.dart';
 import 'core/presentation/lexique.dart';
 import 'core/presentation/role_cubit.dart';
+import 'features/demonstration/presentation/demonstration_cubit.dart';
 import 'features/passeurs/presentation/passeurs_cubit.dart';
 import 'features/passeurs/presentation/surveillance_cubit.dart';
 import 'features/routes_brume/presentation/routes_cubit.dart';
@@ -19,6 +20,7 @@ class App extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => sl<RoleCubit>()),
+        BlocProvider(create: (_) => sl<DemonstrationCubit>()),
         BlocProvider(create: (_) => sl<PasseursCubit>()..charger()),
         BlocProvider(create: (_) => sl<SurveillanceCubit>()..charger()),
         BlocProvider(create: (_) => sl<RoutesCubit>()..charger()),

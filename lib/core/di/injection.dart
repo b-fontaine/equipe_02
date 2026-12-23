@@ -1,6 +1,10 @@
 // Annuaire get_it : seul endroit où l'on enregistre les pièces de l'application.
 import 'package:get_it/get_it.dart';
 
+import '../../features/demonstration/data/source_de_demonstration_graine.dart';
+import '../../features/demonstration/domain/services/source_de_demonstration.dart';
+import '../../features/demonstration/domain/usecases/charger_jeu_de_demonstration.dart';
+import '../../features/demonstration/presentation/demonstration_cubit.dart';
 import '../../features/passeurs/data/passeurs_repository_drift.dart';
 import '../../features/passeurs/domain/repositories/passeurs_repository.dart';
 import '../../features/passeurs/domain/usecases/accorder_repos.dart';
@@ -33,8 +37,11 @@ import '../presentation/role_cubit.dart';
 
 final sl = GetIt.instance;
 
-/// Enregistre toutes les pièces. Les tests peuvent fournir leur base.
-void configurerDependances({BaseDeDonnees? base}) {
+/// Enregistre toutes les pièces. Les tests peuvent fournir leur base et leur source de démonstration.
+void configurerDependances({
+  BaseDeDonnees? base,
+  SourceDeDemonstration? source,
+}) {
   // Commun : base de données, horloge et utilisateur courant simulé.
   sl.registerLazySingleton<BaseDeDonnees>(
     () => base ?? BaseDeDonnees(),
@@ -85,6 +92,23 @@ void configurerDependances({BaseDeDonnees? base}) {
   sl.registerFactory<OuvrirRoute>(() => OuvrirRoute(sl(), sl()));
   sl.registerFactory<RoutesCubit>(
     () => RoutesCubit(lireRoutes: sl(), ouvrirRoute: sl()),
+  );
+
+  // Feature demonstration : data, puis domain, puis presentation.
+  sl.registerLazySingleton<SourceDeDemonstration>(
+    () => source ?? SourceDeDemonstrationGraine(),
+  );
+  sl.registerFactory<ChargerJeuDeDemonstration>(
+    () => ChargerJeuDeDemonstration(
+      passeurs: sl(),
+      routes: sl(),
+      traversees: sl(),
+      utilisateur: sl(),
+      source: sl(),
+    ),
+  );
+  sl.registerFactory<DemonstrationCubit>(
+    () => DemonstrationCubit(chargerJeuDeDemonstration: sl()),
   );
 
   // Feature traversees : data, puis domain, puis presentation.

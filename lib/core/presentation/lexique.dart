@@ -74,6 +74,17 @@ abstract final class Lexique {
   static String dernierJugement(Traversee traversee) =>
       'Total : ${traversee.total} · ${issue(traversee.issue)}';
 
+  /// Détail du dernier jugement : souffle perdu et renom gagné.
+  static String detailJugement(Traversee traversee) =>
+      'Souffle perdu : ${traversee.soufflePerdu} · '
+      'Renom gagné : ${traversee.renomGagne}';
+
+  /// Annonce d'un changement de rang, ou null si le rang n'a pas changé.
+  static String? nouveauRang(Traversee traversee) =>
+      traversee.rangApres == traversee.rangAvant
+      ? null
+      : 'Nouveau rang : ${traversee.rangApres} · ${nomDuRang(traversee.rangApres)}';
+
   /// Ligne de l'historique : éclat, total et issue.
   static String resumeTraversee(Traversee traversee) =>
       'Éclat ${traversee.eclat} · Total ${traversee.total} · '

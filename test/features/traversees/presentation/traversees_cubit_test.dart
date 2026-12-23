@@ -123,6 +123,7 @@ void main() {
     'juger un passage qui change le rang affiche le renom gagné et le nouveau rang',
     build: () {
       passeurs = FaussePasseursRepository([veneur.copyWith(renom: 90)]);
+      traversees = FausseTraverseesRepository(passeurs);
       return construire();
     },
     seed: () => TraverseesPret(

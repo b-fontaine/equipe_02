@@ -145,12 +145,15 @@ class _ContenuState extends State<_Contenu> {
           ),
         ),
         const SizedBox(height: 16),
-        if (dernier != null)
+        if (dernier != null) ...[
           Text(
             Lexique.dernierJugement(dernier),
             key: const Key('dernier_jugement'),
             style: Theme.of(context).textTheme.headlineSmall,
           ),
+          Text(Lexique.detailJugement(dernier)),
+          if (Lexique.nouveauRang(dernier) case final annonce?) Text(annonce),
+        ],
         const SizedBox(height: 16),
         Text(
           Lexique.historique,

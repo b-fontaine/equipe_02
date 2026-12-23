@@ -4,6 +4,7 @@ import 'dart:math';
 
 import '../../../../core/domain/erreur_metier.dart';
 import '../../../passeurs/domain/entities/passeur.dart';
+import '../../../passeurs/domain/regles/rang.dart';
 import '../../../routes_brume/domain/entities/route_brume.dart';
 import '../entities/issue_traversee.dart';
 import '../entities/jugement.dart';
@@ -46,13 +47,30 @@ Jugement jugerTraversee({
     IssueTraversee.rompueLuneNoire => 2 * route.usure,
   };
   final soufflePerdu = min(usure, passeur.souffleActuel);
+  final souffleApresUsure = passeur.souffleActuel - soufflePerdu;
+  // Règle 5 : renom gagné, cumulé au renom du passeur.
+  final renomGagne = switch (issue) {
+    IssueTraversee.tenue => route.renomPromis,
+    IssueTraversee.tenuePleineLune => route.renomPromis * 3 ~/ 2,
+    IssueTraversee.rompue ||
+    IssueTraversee.rompueLuneNoire => route.renomPromis ~/ 4,
+  };
+  final renom = passeur.renom + renomGagne;
+  // Règle 6 : le rang suit le renom et ne baisse jamais ; chaque rang gagné ajoute le gain
+  // de souffle de la voie, sauf à un passeur épuisé, qui doit d'abord se reposer.
+  final rang = max(passeur.rang, rangPourRenom(renom));
+  final gainDeSouffle = souffleApresUsure == 0
+      ? 0
+      : (rang - passeur.rang) * passeur.voie.gainSouffleParRang;
   return Jugement(
     total: total,
     issue: issue,
     soufflePerdu: soufflePerdu,
-    renomGagne: 0,
+    renomGagne: renomGagne,
     passeurApres: passeur.copyWith(
-      souffleActuel: passeur.souffleActuel - soufflePerdu,
+      rang: rang,
+      renom: renom,
+      souffleActuel: souffleApresUsure + gainDeSouffle,
     ),
   );
 }

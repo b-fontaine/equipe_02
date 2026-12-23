@@ -2,12 +2,12 @@
 
 Ce fichier garde la mémoire du projet : où l'on en est, ce que l'on a décidé et ce que l'on a appris. Il est écrit pour quelqu'un qui aurait tout oublié : vous dans quelques semaines, ou un coéquipier absent. Le gardien du harnais le tient à jour. Aucun nom complet, aucune adresse, aucune donnée réelle : le dépôt est public.
 
-## État courant (à compléter : date et séance)
-- Où on en est : équipe n° X, thème à compléter ; état du dépôt et des postes ; PR fusionnées.
-- Prochaine étape : à compléter.
+## État courant (23/12/2026)
+- Où on en est : équipe n° 02, thème A (registre d'un comptoir de Passeurs). Onze branches de user stories sont prêtes (voir plus bas), chacune avec un commit de tests rouges puis un commit vert, et empilées dans l'ordre : aucune PR n'est encore fusionnée dans `main`. Les branches des coéquipiers `feat/s3-journal-et-regle-total` et `feat/fiche-hecate` n'ont pas été reprises : seules leurs règles de jugement ont servi de référence.
+- Prochaine étape : ouvrir les PR dans l'ordre (US1, S1, S2, US2, US3, US4, US5, US6, US7, S4, S5, puis la mise à jour de la documentation), les faire relire (au moins une relecture croisée), puis confirmer avec l'énoncé les valeurs de référence (gains de souffle, seuils, repos, « proche d'un rang »).
 - Commandes clés : flutter pub get · dart run build_runner build --delete-conflicting-outputs · flutter test · flutter run -d chrome.
-- Décisions : à compléter.
-- Reste à faire : à compléter.
+- Décisions : voir la section suivante.
+- Reste à faire : nommer le comptoir et répartir les rôles dans `PROJET.md` ; rédiger `docs/fiche_conformite.md` et `docs/monde.md` ; activer la CI complète (`docs/seance-4/ci.yml`) ; essayer à la main l'import CSV dans Chrome ; aligner `AGENTS.md` et `docs/ARCHITECTURE.md`, qui citent encore l'exemple `jets` retiré (`lib/features/passeurs/` peut le remplacer).
 
 ## Décisions et apprentissages
 

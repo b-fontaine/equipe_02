@@ -1,6 +1,6 @@
 # Projet fil rouge (Flutter)
 
-Squelette Flutter du projet d'équipe : Clean Architecture, `get_it`, `flutter_bloc`, base SQLite `drift`, tests TDD et BDD. Il contient une seule fonctionnalité d'exemple, `jets` (lancer un dé contre un degré de difficulté), qui montre où ranger chaque chose.
+Application Flutter du projet d'équipe (thème A : le registre d'un comptoir de Passeurs) : Clean Architecture, `get_it`, `flutter_bloc`, base SQLite `drift`, tests TDD et BDD. Le squelette fourni (fonctionnalité d'exemple `jets`) a été retiré lors du passage au schéma v2 ; ses règles de rangement restent illustrées par les fonctionnalités `passeurs`, `routes_brume`, `traversees` et `demonstration`.
 
 > **Données fictives uniquement, aucun secret.** Le dépôt est public, et tout ce qui est dans le build web l'est aussi : pas de clé d'API, pas de mot de passe, pas de donnée personnelle réelle, ni dans le code, ni dans les tests, ni dans un prompt.
 
@@ -28,7 +28,7 @@ Après `gh repo clone …` et `cd` dans le dossier du dépôt, tapez dans cet or
 | `dart run build_runner build --delete-conflicting-outputs` | Génère le code de la base et les tests des scénarios `.feature` | `Built with build_runner … wrote … outputs.` (plus d'une minute la première fois) |
 | `flutter test` | Lance tous les tests | `All tests passed!` |
 | `flutter analyze` | Vérifie le code sans l'exécuter | `No issues found!` |
-| `flutter run -d chrome` | Compile l'application et l'ouvre dans Chrome | L'écran « Jets de dé » |
+| `flutter run -d chrome` | Compile l'application et l'ouvre dans Chrome | L'écran « Registre du comptoir » |
 
 Pour produire la version web : `flutter build web` (résultat dans `build/web/`, à la fin : `✓ Built build/web`). Pour la version **publiée** (GitHub Pages, séance 4), la commande recommandée est :
 
@@ -107,6 +107,8 @@ Ces refus ne remplacent pas la relecture : ni l'un ni l'autre n'arrête toutes l
 ├── PROJET.md                     vision et user stories du thème
 ├── JOURNAL.md                    état courant du projet et décisions
 ├── docs/fiche_conformite.md      fiche de conformité (séances 3 et 4)
+├── docs/effacement.md            droit à l'effacement : cas d'usage documenté
+├── docs/import_csv.md            format et contrôles de l'import CSV
 ├── docs/seance-4/                fichiers fournis pour la séance 4 : CI complète, modèle de CODEOWNERS
 ├── .github/
 │   ├── workflows/ci.yml          CI : analyse et tests à chaque PR
@@ -119,16 +121,16 @@ Ces refus ne remplacent pas la relecture : ni l'un ni l'autre n'arrête toutes l
 ├── drift_schemas/                instantanés du schéma de la base, un par version (migrations)
 ├── lib/
 │   ├── main.dart                 point d'entrée
-│   ├── app.dart                  racine de l'interface
-│   ├── core/                     commun : injection (di/), base (data/), rôles (domain/roles/)
-│   └── features/jets/            la fonctionnalité d'exemple : domain/, data/, presentation/
+│   ├── app.dart, accueil_page.dart  racine de l'interface et barre de navigation
+│   ├── core/                     commun : injection (di/), base (data/), rôles (domain/roles/), lexique.dart
+│   └── features/                 passeurs/, routes_brume/, traversees/, demonstration/ : domain/, data/, presentation/
 ├── test/
 │   ├── app_test.dart             test de app.dart (libellés de Material en français)
-│   ├── core/, features/jets/     tests unitaires, même arborescence que lib/
-│   │                             (test/core/data/migrations/ apparaîtra en version 2 du schéma)
-│   ├── scenarios/jets/           scénarios BDD en français (.feature)
+│   ├── core/, features/          tests unitaires, même arborescence que lib/
+│   │                             (test/core/data/migrations/ : tests de migration générés par drift)
+│   ├── scenarios/                scénarios BDD en français (.feature), un dossier par fonctionnalité
 │   ├── steps/                    étapes des scénarios
-│   ├── helpers/                  fausses pièces et ouverture de l'application pour les tests
+│   ├── helpers/                  fausses pièces, gestes d'écran et ouverture de l'application pour les tests
 │   ├── tool/                     tests du garde-fou de l'agent (même liste de refus pour les deux outils)
 │   └── acceptance/               réservé aux cas d'acceptation de la séance 4 (humains uniquement)
 ├── tool/

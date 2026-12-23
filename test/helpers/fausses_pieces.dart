@@ -2,10 +2,22 @@
 import 'package:projet_fil_rouge/core/domain/services/horloge.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/passeur.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/repositories/passeurs_repository.dart';
+import 'package:projet_fil_rouge/features/demonstration/domain/entities/plan_de_demonstration.dart';
+import 'package:projet_fil_rouge/features/demonstration/domain/services/source_de_demonstration.dart';
 import 'package:projet_fil_rouge/features/routes_brume/domain/entities/route_brume.dart';
 import 'package:projet_fil_rouge/features/routes_brume/domain/repositories/routes_repository.dart';
 import 'package:projet_fil_rouge/features/traversees/domain/entities/traversee.dart';
 import 'package:projet_fil_rouge/features/traversees/domain/repositories/traversees_repository.dart';
+
+/// Source de démonstration qui renvoie toujours le même petit plan.
+class FausseSourceDeDemonstration implements SourceDeDemonstration {
+  FausseSourceDeDemonstration(this.plan);
+
+  final PlanDeDemonstration plan;
+
+  @override
+  PlanDeDemonstration creer() => plan;
+}
 
 /// Repository des traversées en mémoire : met aussi à jour le passeur, comme la version drift.
 class FausseTraverseesRepository implements TraverseesRepository {

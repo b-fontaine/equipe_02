@@ -1,19 +1,33 @@
 // Écran du registre : liste des passeurs, inscription d'un nouveau passeur, mention d'information.
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/presentation/lexique.dart';
 import '../../../core/presentation/selecteur_de_role.dart';
 import '../domain/entities/voie.dart';
+import 'bandeau_surveillance.dart';
 import 'fiche_passeur_page.dart';
 import 'passeurs_cubit.dart';
 import 'passeurs_state.dart';
+import 'surveillance_cubit.dart';
 
 class PasseursPage extends StatelessWidget {
   const PasseursPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // La surveillance dépend des passeurs : elle se relit à chaque nouvelle liste.
+    return BlocListener<PasseursCubit, PasseursState>(
+      listenWhen: (avant, apres) => apres is PasseursPret,
+      listener: (context, state) =>
+          unawaited(context.read<SurveillanceCubit>().charger()),
+      child: _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text(Lexique.titreRegistre),
@@ -85,6 +99,7 @@ class _Contenu extends StatelessWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
+        const BandeauSurveillance(),
         Expanded(
           child: state.passeurs.isEmpty
               ? const Center(child: Text(Lexique.aucunPasseur))

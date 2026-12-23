@@ -33,19 +33,20 @@ class Traversee extends Equatable {
   /// Instant du jugement, en UTC.
   final DateTime jugeLe;
 
-  Traversee copyWith({int? id, IssueTraversee? issue}) => Traversee(
-    id: id ?? this.id,
-    passeurId: passeurId,
-    routeId: routeId,
-    eclat: eclat,
-    total: total,
-    issue: issue ?? this.issue,
-    soufflePerdu: soufflePerdu,
-    renomGagne: renomGagne,
-    rangAvant: rangAvant,
-    rangApres: rangApres,
-    jugeLe: jugeLe,
-  );
+  Traversee copyWith({int? id, int? passeurId, IssueTraversee? issue}) =>
+      Traversee(
+        id: id ?? this.id,
+        passeurId: passeurId ?? this.passeurId,
+        routeId: routeId,
+        eclat: eclat,
+        total: total,
+        issue: issue ?? this.issue,
+        soufflePerdu: soufflePerdu,
+        renomGagne: renomGagne,
+        rangAvant: rangAvant,
+        rangApres: rangApres,
+        jugeLe: jugeLe,
+      );
 
   @override
   List<Object?> get props => [

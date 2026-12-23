@@ -7,10 +7,12 @@ import '../../features/passeurs/domain/usecases/accorder_repos.dart';
 import '../../features/passeurs/domain/usecases/inscrire_passeur.dart';
 import '../../features/passeurs/domain/usecases/lire_passeur.dart';
 import '../../features/passeurs/domain/usecases/lire_passeurs.dart';
+import '../../features/passeurs/domain/usecases/lire_passeurs_a_surveiller.dart';
 import '../../features/passeurs/domain/usecases/modifier_passeur.dart';
 import '../../features/passeurs/domain/usecases/supprimer_passeur.dart';
 import '../../features/passeurs/presentation/fiche_passeur_cubit.dart';
 import '../../features/passeurs/presentation/passeurs_cubit.dart';
+import '../../features/passeurs/presentation/surveillance_cubit.dart';
 import '../../features/routes_brume/data/routes_repository_drift.dart';
 import '../../features/routes_brume/domain/repositories/routes_repository.dart';
 import '../../features/routes_brume/domain/usecases/lire_routes.dart';
@@ -19,7 +21,9 @@ import '../../features/routes_brume/presentation/routes_cubit.dart';
 import '../../features/traversees/data/traversees_repository_drift.dart';
 import '../../features/traversees/domain/repositories/traversees_repository.dart';
 import '../../features/traversees/domain/usecases/juger_une_traversee.dart';
+import '../../features/traversees/domain/usecases/lire_historique_passeur.dart';
 import '../../features/traversees/domain/usecases/lire_traversees.dart';
+import '../../features/traversees/presentation/historique_passeur_cubit.dart';
 import '../../features/traversees/presentation/traversees_cubit.dart';
 import '../data/base_de_donnees.dart';
 import '../data/horloge_systeme.dart';
@@ -56,6 +60,12 @@ void configurerDependances({BaseDeDonnees? base}) {
   sl.registerFactory<ModifierPasseur>(() => ModifierPasseur(sl(), sl()));
   sl.registerFactory<SupprimerPasseur>(() => SupprimerPasseur(sl(), sl()));
   sl.registerFactory<AccorderRepos>(() => AccorderRepos(sl(), sl()));
+  sl.registerFactory<LirePasseursASurveiller>(
+    () => LirePasseursASurveiller(sl()),
+  );
+  sl.registerFactory<SurveillanceCubit>(
+    () => SurveillanceCubit(lirePasseursASurveiller: sl()),
+  );
   sl.registerFactory<PasseursCubit>(
     () => PasseursCubit(lirePasseurs: sl(), inscrirePasseur: sl()),
   );
@@ -82,6 +92,13 @@ void configurerDependances({BaseDeDonnees? base}) {
     () => TraverseesRepositoryDrift(sl()),
   );
   sl.registerFactory<LireTraversees>(() => LireTraversees(sl()));
+  sl.registerFactory<LireHistoriquePasseur>(() => LireHistoriquePasseur(sl()));
+  sl.registerFactoryParam<HistoriquePasseurCubit, int, void>(
+    (passeurId, _) => HistoriquePasseurCubit(
+      passeurId: passeurId,
+      lireHistoriquePasseur: sl(),
+    ),
+  );
   sl.registerFactory<JugerUneTraversee>(
     () => JugerUneTraversee(
       passeurs: sl(),

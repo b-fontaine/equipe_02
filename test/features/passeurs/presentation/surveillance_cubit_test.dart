@@ -1,6 +1,5 @@
 // Tests du SurveillanceCubit avec blocTest : charger ce que le greffier doit surveiller.
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/passeur.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/surveillance.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/voie.dart';

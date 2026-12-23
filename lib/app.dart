@@ -6,6 +6,7 @@ import 'accueil_page.dart';
 import 'core/di/injection.dart';
 import 'core/presentation/lexique.dart';
 import 'core/presentation/role_cubit.dart';
+import 'core/presentation/theme/theme_lunaire.dart';
 import 'features/demonstration/presentation/demonstration_cubit.dart';
 import 'features/passeurs/presentation/import_csv_cubit.dart';
 import 'features/passeurs/presentation/passeurs_cubit.dart';
@@ -30,7 +31,7 @@ class App extends StatelessWidget {
       ],
       child: MaterialApp(
         title: Lexique.titreRegistre,
-        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.indigo)),
+        theme: ThemeLunaire.sombre(),
         // Libellés internes de Material (boutons, infobulles, dates) en français.
         locale: const Locale('fr', 'FR'),
         supportedLocales: const [Locale('fr', 'FR')],

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/presentation/lexique.dart';
 import '../../../core/presentation/selecteur_de_role.dart';
+import '../../../core/presentation/theme/composants_lunaires.dart';
 import '../../demonstration/presentation/demonstration_cubit.dart';
 import '../../demonstration/presentation/demonstration_state.dart';
 import '../../routes_brume/presentation/routes_cubit.dart';
@@ -81,6 +82,7 @@ class PasseursPage extends StatelessWidget {
   Widget _page(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const InsigneLune(),
         title: const Text(Lexique.titreRegistre),
         actions: const [
           Padding(padding: .symmetric(horizontal: 8), child: SelecteurDeRole()),
@@ -180,10 +182,18 @@ class _Contenu extends StatelessWidget {
               : ListView(
                   children: [
                     for (final passeur in state.passeurs)
-                      ListTile(
-                        title: Text(passeur.pseudonyme),
-                        subtitle: Text(Lexique.resume(passeur)),
-                        onTap: () => _ouvrirLaFiche(context, passeur.id!),
+                      Card(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
+                        child: ListTile(
+                          leading: const InsigneLune(),
+                          title: Text(passeur.pseudonyme),
+                          subtitle: Text(Lexique.resume(passeur)),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => _ouvrirLaFiche(context, passeur.id!),
+                        ),
                       ),
                   ],
                 ),

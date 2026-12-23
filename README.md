@@ -2,6 +2,11 @@
 
 Application Flutter du projet d'équipe (thème A : le registre d'un comptoir de Passeurs) : Clean Architecture, `get_it`, `flutter_bloc`, base SQLite `drift`, tests TDD et BDD. Le squelette fourni (fonctionnalité d'exemple `jets`) a été retiré lors du passage au schéma v2 ; ses règles de rangement restent illustrées par les fonctionnalités `passeurs`, `routes_brume`, `traversees` et `demonstration`.
 
+L'interface reprend l'ambiance lunaire de la maquette Hécate : palette sombre,
+cartes et jauges, avec une disposition adaptée aux petits écrans. La police
+Cinzel est embarquée localement ; sa licence accompagne le fichier dans
+`assets/fonts/`. Les règles métier restent celles du registre.
+
 > **Données fictives uniquement, aucun secret.** Le dépôt est public, et tout ce qui est dans le build web l'est aussi : pas de clé d'API, pas de mot de passe, pas de donnée personnelle réelle, ni dans le code, ni dans les tests, ni dans un prompt.
 
 ## Version de Flutter

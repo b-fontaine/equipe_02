@@ -87,6 +87,47 @@ void main() {
     expect(traversees.enregistrees, isEmpty);
   });
 
+  test('un passage rompu use le souffle du passeur enregistré', () async {
+    final traversee = await construire(Role.greffier)(
+      passeurId: 1,
+      routeId: 7,
+      eclat: 10,
+    );
+
+    expect(traversee.soufflePerdu, 3);
+    expect((await passeurs.lire(1))?.souffleActuel, 27);
+  });
+
+  test(
+    'un passeur usé jusqu’à 0 est épuisé et ne peut plus être jugé',
+    () async {
+      passeurs = FaussePasseursRepository([veneur.copyWith(souffleActuel: 2)]);
+      traversees = FausseTraverseesRepository(passeurs);
+      final jugeur = construire(Role.greffier);
+
+      final traversee = await jugeur(passeurId: 1, routeId: 7, eclat: 10);
+
+      expect(traversee.soufflePerdu, 2);
+      expect((await passeurs.lire(1))?.souffleActuel, 0);
+      await expectLater(
+        jugeur(passeurId: 1, routeId: 7, eclat: 15),
+        refusAvecCode('passeur_epuise'),
+      );
+      expect(traversees.enregistrees, hasLength(1));
+    },
+  );
+
+  test('refuse un passeur épuisé sans rien enregistrer', () async {
+    passeurs = FaussePasseursRepository([veneur.copyWith(souffleActuel: 0)]);
+    traversees = FausseTraverseesRepository(passeurs);
+
+    await expectLater(
+      construire(Role.greffier)(passeurId: 1, routeId: 7, eclat: 11),
+      refusAvecCode('passeur_epuise'),
+    );
+    expect(traversees.enregistrees, isEmpty);
+  });
+
   test('refuse un éclat invalide sans rien enregistrer', () async {
     for (final eclat in [0, 21]) {
       await expectLater(

@@ -6,6 +6,7 @@ import 'package:projet_fil_rouge/features/passeurs/domain/entities/voie.dart';
 import 'package:projet_fil_rouge/features/routes_brume/domain/entities/nature_peril.dart';
 import 'package:projet_fil_rouge/features/routes_brume/domain/entities/route_brume.dart';
 import 'package:projet_fil_rouge/features/traversees/domain/entities/issue_traversee.dart';
+import 'package:projet_fil_rouge/features/traversees/domain/entities/jugement.dart';
 import 'package:projet_fil_rouge/features/traversees/domain/regles/aptitude.dart';
 import 'package:projet_fil_rouge/features/traversees/domain/regles/juger_traversee.dart';
 
@@ -209,6 +210,124 @@ void main() {
       expect(IssueTraversee.rompueLuneNoire.estTenue, isFalse);
       expect(IssueTraversee.depuisCode('tenue_pleine_lune'), isNotNull);
       expect(IssueTraversee.depuisCode('rompue_lune_noire'), isNotNull);
+    });
+  });
+
+  group('règle 1 : un passeur épuisé ne peut pas être jugé', () {
+    final epuise = unPasseur(Voie.veneur).copyWith(souffleActuel: 0);
+
+    test('refuse avec le code passeur_epuise', () {
+      expect(
+        () => jugerTraversee(
+          passeur: epuise,
+          route: uneRoute(NaturePeril.bete, 17),
+          eclat: 11,
+        ),
+        throwsA(
+          isA<ErreurMetier>().having((e) => e.code, 'code', 'passeur_epuise'),
+        ),
+      );
+    });
+
+    test('le refus pour épuisement passe avant le contrôle de l’éclat', () {
+      expect(
+        () => jugerTraversee(
+          passeur: epuise,
+          route: uneRoute(NaturePeril.bete, 17),
+          eclat: 25,
+        ),
+        throwsA(
+          isA<ErreurMetier>().having((e) => e.code, 'code', 'passeur_epuise'),
+        ),
+      );
+    });
+
+    test('un passeur à 1 de souffle peut encore être jugé', () {
+      final jugement = jugerTraversee(
+        passeur: unPasseur(Voie.veneur).copyWith(souffleActuel: 1),
+        route: uneRoute(NaturePeril.bete, 17),
+        eclat: 11,
+      );
+
+      expect(jugement.issue, IssueTraversee.tenue);
+    });
+  });
+
+  group('règle 4 : l’usure du souffle, avec un plancher à 0', () {
+    Jugement juger({
+      required int souffle,
+      required int usure,
+      required int eclat,
+      int peril = 17,
+    }) => jugerTraversee(
+      passeur: unPasseur(Voie.veneur).copyWith(souffleActuel: souffle),
+      route: RouteBrume(
+        id: 1,
+        nature: NaturePeril.bete,
+        peril: peril,
+        usure: usure,
+        renomPromis: 20,
+      ),
+      eclat: eclat,
+    );
+
+    test('un passage tenu ne coûte aucun souffle', () {
+      final jugement = juger(souffle: 30, usure: 3, eclat: 11);
+
+      expect(jugement.soufflePerdu, 0);
+      expect(jugement.passeurApres.souffleActuel, 30);
+    });
+
+    test('une pleine lune ne coûte aucun souffle', () {
+      final jugement = juger(souffle: 30, usure: 3, eclat: 20, peril: 99);
+
+      expect(jugement.soufflePerdu, 0);
+      expect(jugement.passeurApres.souffleActuel, 30);
+    });
+
+    test('un passage rompu coûte l’usure de la route', () {
+      final jugement = juger(souffle: 30, usure: 3, eclat: 10);
+
+      expect(jugement.issue, IssueTraversee.rompue);
+      expect(jugement.soufflePerdu, 3);
+      expect(jugement.passeurApres.souffleActuel, 27);
+    });
+
+    test('une lune noire coûte le double de l’usure', () {
+      final jugement = juger(souffle: 30, usure: 3, eclat: 1, peril: 2);
+
+      expect(jugement.issue, IssueTraversee.rompueLuneNoire);
+      expect(jugement.soufflePerdu, 6);
+      expect(jugement.passeurApres.souffleActuel, 24);
+    });
+
+    test('le souffle ne descend pas sous 0 : la perte est plafonnée', () {
+      final jugement = juger(souffle: 2, usure: 3, eclat: 10);
+
+      expect(jugement.soufflePerdu, 2);
+      expect(jugement.passeurApres.souffleActuel, 0);
+    });
+
+    test('une lune noire plafonne aussi la perte au souffle restant', () {
+      final jugement = juger(souffle: 5, usure: 3, eclat: 1, peril: 2);
+
+      expect(jugement.soufflePerdu, 5);
+      expect(jugement.passeurApres.souffleActuel, 0);
+    });
+
+    test('une route sans usure ne coûte rien, même rompue', () {
+      final jugement = juger(souffle: 30, usure: 0, eclat: 10);
+
+      expect(jugement.soufflePerdu, 0);
+      expect(jugement.passeurApres.souffleActuel, 30);
+    });
+
+    test('le passeur garde sa voie, son rang et son identifiant', () {
+      final jugement = juger(souffle: 30, usure: 3, eclat: 10);
+
+      expect(jugement.passeurApres.id, 1);
+      expect(jugement.passeurApres.voie, Voie.veneur);
+      expect(jugement.passeurApres.rang, 1);
     });
   });
 }

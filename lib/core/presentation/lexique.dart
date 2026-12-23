@@ -116,9 +116,14 @@ abstract final class Lexique {
     Voie.heraut => 'Héraut',
   };
 
-  /// Ligne de résumé d'un passeur : voie, rang et souffle.
+  /// Ligne de résumé d'un passeur : voie, rang et souffle, avec « Épuisé » à 0 souffle.
   static String resume(Passeur passeur) =>
-      '${voie(passeur.voie)} · Rang ${passeur.rang} · Souffle ${passeur.souffleActuel}';
+      '${voie(passeur.voie)} · Rang ${passeur.rang} · '
+      'Souffle ${passeur.souffleActuel}'
+      '${passeur.souffleActuel == 0 ? ' · $epuise' : ''}';
+
+  static const epuise = 'Épuisé';
+  static const accorderUnRepos = 'Accorder un repos';
 
   /// Nom du monde pour chacun des cinq rangs.
   static String nomDuRang(int rang) => switch (rang) {

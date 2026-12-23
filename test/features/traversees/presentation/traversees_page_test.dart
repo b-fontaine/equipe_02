@@ -11,6 +11,7 @@ void main() {
     required String libelleVoie,
     required String libelleNature,
     required int peril,
+    int usure = 3,
   }) async {
     await ouvrirApplication(tester);
     await inscrirePasseurALEcran(
@@ -23,11 +24,108 @@ void main() {
       tester,
       libelleNature: libelleNature,
       peril: peril,
-      usure: 3,
+      usure: usure,
       renomPromis: 20,
     );
     await allerAuxTraverseesALEcran(tester);
   }
+
+  /// Épuise un lanternier (souffle 16) : une route d'usure 40 qu'il rompt.
+  Future<void> epuiser(WidgetTester tester) async {
+    await preparer(
+      tester,
+      libelleVoie: 'Lanternier',
+      libelleNature: 'Bête',
+      peril: 17,
+      usure: 40,
+    );
+    await jugerUneTraverseeALEcran(
+      tester,
+      pseudonyme: 'Corbeau-gris',
+      numeroRoute: 1,
+      eclat: 5,
+    );
+  }
+
+  testWidgets('un passage rompu use le souffle, visible dans le registre', (
+    tester,
+  ) async {
+    await preparer(
+      tester,
+      libelleVoie: 'Veneur',
+      libelleNature: 'Bête',
+      peril: 30,
+    );
+
+    await jugerUneTraverseeALEcran(
+      tester,
+      pseudonyme: 'Corbeau-gris',
+      numeroRoute: 1,
+      eclat: 10,
+    );
+    await tester.tap(find.text('Passeurs'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Veneur · Rang 1 · Souffle 27'), findsOneWidget);
+  });
+
+  testWidgets('un passeur épuisé est annoncé et ne peut plus être jugé', (
+    tester,
+  ) async {
+    await epuiser(tester);
+
+    await jugerUneTraverseeALEcran(
+      tester,
+      pseudonyme: 'Corbeau-gris',
+      numeroRoute: 1,
+      eclat: 15,
+    );
+
+    expect(
+      find.text('Le passeur est épuisé (0 souffle) et doit se reposer.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Passeurs'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Lanternier · Rang 1 · Souffle 0 · Épuisé'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('un repos rend au passeur épuisé le souffle de son rang', (
+    tester,
+  ) async {
+    await epuiser(tester);
+    await tester.tap(find.text('Passeurs'));
+    await tester.pumpAndSettle();
+    await ouvrirLaFicheDe(tester, 'Corbeau-gris');
+    expect(find.text('Épuisé'), findsOneWidget);
+
+    await tester.tap(find.text('Accorder un repos'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Souffle : 16'), findsOneWidget);
+    expect(find.text('Épuisé'), findsNothing);
+    expect(find.text('Accorder un repos'), findsNothing);
+  });
+
+  testWidgets('un passeur ne peut pas accorder de repos', (tester) async {
+    await epuiser(tester);
+    await choisirLeRoleALEcran(tester, 'Passeur');
+    await tester.tap(find.text('Passeurs'));
+    await tester.pumpAndSettle();
+    await ouvrirLaFicheDe(tester, 'Corbeau-gris');
+
+    await tester.tap(find.text('Accorder un repos'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Accès refusé : action réservée au rôle Greffier.'),
+      findsOneWidget,
+    );
+    expect(find.text('Souffle : 0'), findsOneWidget);
+  });
 
   testWidgets('aucune traversée n’est jugée au départ', (tester) async {
     await ouvrirApplication(tester);

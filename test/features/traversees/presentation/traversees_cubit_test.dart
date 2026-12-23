@@ -101,6 +101,25 @@ void main() {
   );
 
   blocTest<TraverseesCubit, TraverseesState>(
+    'juger un passeur épuisé affiche une alerte et aucune traversée',
+    build: () {
+      passeurs = FaussePasseursRepository([veneur.copyWith(souffleActuel: 0)]);
+      return construire();
+    },
+    seed: () => TraverseesPret(
+      passeurs: [veneur.copyWith(souffleActuel: 0)],
+      routes: const [route],
+      traversees: const [],
+    ),
+    act: (cubit) => cubit.juger(passeurId: 1, routeId: 7, eclat: 11),
+    expect: () => [
+      isA<TraverseesPret>()
+          .having((s) => s.traversees, 'historique', isEmpty)
+          .having((s) => s.alerte, 'alerte', contains('épuisé')),
+    ],
+  );
+
+  blocTest<TraverseesCubit, TraverseesState>(
     'juger est refusé à un passeur : alerte, aucune traversée',
     build: () => construire(role: Role.passeur),
     seed: () => const TraverseesPret(

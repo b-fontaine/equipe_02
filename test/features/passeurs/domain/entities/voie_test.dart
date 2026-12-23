@@ -29,4 +29,20 @@ void main() {
       expect(Voie.depuisCode('sorcier'), isNull);
     });
   });
+
+  group('souffle maximum d’un rang', () {
+    for (final (voie, gain) in [
+      (Voie.veneur, 10),
+      (Voie.pisteur, 8),
+      (Voie.lanternier, 6),
+      (Voie.heraut, 8),
+    ]) {
+      test('${voie.name} gagne $gain de souffle par rang', () {
+        expect(voie.gainSouffleParRang, gain);
+        expect(voie.souffleMaximum(1), voie.souffleRang1);
+        expect(voie.souffleMaximum(2), voie.souffleRang1 + gain);
+        expect(voie.souffleMaximum(5), voie.souffleRang1 + 4 * gain);
+      });
+    }
+  });
 }

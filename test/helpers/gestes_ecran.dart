@@ -26,6 +26,12 @@ Future<void> inscrirePasseurALEcran(
   await tester.pumpAndSettle();
 }
 
+/// Depuis le registre vide : charge le jeu de démonstration.
+Future<void> chargerLeJeuDeDemonstrationALEcran(WidgetTester tester) async {
+  await tester.tap(find.text('Charger le jeu de démonstration'));
+  await tester.pumpAndSettle();
+}
+
 /// Ouvre l'onglet « Routes » de la barre de navigation.
 Future<void> allerAuxRoutesALEcran(WidgetTester tester) async {
   await tester.tap(find.text('Routes'));

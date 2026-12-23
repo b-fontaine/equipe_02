@@ -6,6 +6,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/presentation/lexique.dart';
 import '../../../core/presentation/selecteur_de_role.dart';
+import '../../demonstration/presentation/demonstration_cubit.dart';
+import '../../demonstration/presentation/demonstration_state.dart';
+import '../../routes_brume/presentation/routes_cubit.dart';
+import '../../traversees/presentation/traversees_cubit.dart';
 import '../domain/entities/voie.dart';
 import 'bandeau_surveillance.dart';
 import 'fiche_passeur_page.dart';
@@ -18,13 +22,38 @@ class PasseursPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // La surveillance dépend des passeurs : elle se relit à chaque nouvelle liste.
-    return BlocListener<PasseursCubit, PasseursState>(
-      listenWhen: (avant, apres) => apres is PasseursPret,
-      listener: (context, state) =>
-          unawaited(context.read<SurveillanceCubit>().charger()),
+    return MultiBlocListener(
+      listeners: [
+        // La surveillance dépend des passeurs : elle se relit à chaque nouvelle liste.
+        BlocListener<PasseursCubit, PasseursState>(
+          listenWhen: (avant, apres) => apres is PasseursPret,
+          listener: (context, state) =>
+              unawaited(context.read<SurveillanceCubit>().charger()),
+        ),
+        BlocListener<DemonstrationCubit, DemonstrationState>(
+          listener: _surDemonstration,
+        ),
+      ],
       child: _page(context),
     );
+  }
+
+  void _surDemonstration(BuildContext context, DemonstrationState state) {
+    final messager = ScaffoldMessenger.of(context);
+    switch (state) {
+      case DemonstrationChargee(:final resume):
+        messager.showSnackBar(
+          SnackBar(content: Text(Lexique.jeuCharge(resume))),
+        );
+        // Les quatre écrans relisent la base : le jeu vient de la remplir.
+        unawaited(context.read<PasseursCubit>().charger());
+        unawaited(context.read<RoutesCubit>().charger());
+        unawaited(context.read<TraverseesCubit>().charger());
+      case DemonstrationRefusee(:final message):
+        messager.showSnackBar(SnackBar(content: Text(message)));
+      case DemonstrationAucune() || DemonstrationEnCours():
+        break;
+    }
   }
 
   Widget _page(BuildContext context) {
@@ -102,7 +131,19 @@ class _Contenu extends StatelessWidget {
         const BandeauSurveillance(),
         Expanded(
           child: state.passeurs.isEmpty
-              ? const Center(child: Text(Lexique.aucunPasseur))
+              ? Center(
+                  child: Column(
+                    mainAxisSize: .min,
+                    children: [
+                      const Text(Lexique.aucunPasseur),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed: context.read<DemonstrationCubit>().charger,
+                        child: const Text(Lexique.chargerLeJeuDeDemonstration),
+                      ),
+                    ],
+                  ),
+                )
               : ListView(
                   children: [
                     for (final passeur in state.passeurs)

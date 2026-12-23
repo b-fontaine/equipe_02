@@ -2,6 +2,36 @@
 import 'package:projet_fil_rouge/core/domain/services/horloge.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/passeur.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/repositories/passeurs_repository.dart';
+import 'package:projet_fil_rouge/features/routes_brume/domain/entities/route_brume.dart';
+import 'package:projet_fil_rouge/features/routes_brume/domain/repositories/routes_repository.dart';
+
+/// Repository des routes en mémoire : même contrat que la version drift, sans base.
+class FausseRoutesRepository implements RoutesRepository {
+  FausseRoutesRepository([Iterable<RouteBrume> initiales = const []]) {
+    for (final route in initiales) {
+      _routes[route.id!] = route;
+    }
+  }
+
+  final Map<int, RouteBrume> _routes = {};
+  int _prochainId = 1000;
+
+  /// Les routes actuellement enregistrées, dans l'ordre d'enregistrement.
+  List<RouteBrume> get enregistrees => _routes.values.toList();
+
+  @override
+  Future<RouteBrume> ajouter(RouteBrume route) async {
+    final creee = route.copyWith(id: _prochainId++);
+    _routes[creee.id!] = creee;
+    return creee;
+  }
+
+  @override
+  Future<List<RouteBrume>> lireToutes() async => enregistrees;
+
+  @override
+  Future<RouteBrume?> lire(int id) async => _routes[id];
+}
 
 /// Horloge arrêtée sur un instant fixe.
 class FausseHorloge implements Horloge {

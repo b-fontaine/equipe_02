@@ -120,6 +120,35 @@ void main() {
     },
   );
 
+  test(
+    'lireDuPasseur ne renvoie que ses traversées, les plus récentes d’abord',
+    () async {
+      final autre = await passeurs.ajouter(
+        const Passeur(
+          pseudonyme: 'Brume-07',
+          voie: Voie.pisteur,
+          rang: 1,
+          renom: 0,
+          souffleActuel: 22,
+        ),
+      );
+      final ancienne = await repository.enregistrerJugement(
+        uneTraversee(jugeLe: DateTime.utc(2026, 12, 1)),
+        passeur,
+      );
+      final recente = await repository.enregistrerJugement(
+        uneTraversee(jugeLe: DateTime.utc(2026, 12, 2)),
+        passeur,
+      );
+      await repository.enregistrerJugement(
+        uneTraversee().copyWith(passeurId: autre.id),
+        autre,
+      );
+
+      expect(await repository.lireDuPasseur(passeur.id!), [recente, ancienne]);
+    },
+  );
+
   test('supprimer un passeur supprime ses traversées', () async {
     await repository.enregistrerJugement(uneTraversee(), passeur);
 

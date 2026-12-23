@@ -31,6 +31,10 @@ class FausseTraverseesRepository implements TraverseesRepository {
 
   @override
   Future<List<Traversee>> lireToutes() async => enregistrees.reversed.toList();
+
+  @override
+  Future<List<Traversee>> lireDuPasseur(int passeurId) async =>
+      enregistrees.reversed.where((t) => t.passeurId == passeurId).toList();
 }
 
 /// Repository des routes en mémoire : même contrat que la version drift, sans base.

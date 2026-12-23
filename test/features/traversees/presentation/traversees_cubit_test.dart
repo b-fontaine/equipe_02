@@ -120,6 +120,27 @@ void main() {
   );
 
   blocTest<TraverseesCubit, TraverseesState>(
+    'juger un passage qui change le rang affiche le renom gagné et le nouveau rang',
+    build: () {
+      passeurs = FaussePasseursRepository([veneur.copyWith(renom: 90)]);
+      traversees = FausseTraverseesRepository(passeurs);
+      return construire();
+    },
+    seed: () => TraverseesPret(
+      passeurs: [veneur.copyWith(renom: 90)],
+      routes: const [route],
+      traversees: const [],
+    ),
+    act: (cubit) => cubit.juger(passeurId: 1, routeId: 7, eclat: 11),
+    expect: () => [
+      isA<TraverseesPret>()
+          .having((s) => s.dernier?.renomGagne, 'renom gagné', 20)
+          .having((s) => s.dernier?.rangApres, 'rang après', 2)
+          .having((s) => s.passeurs.single.rang, 'rang du passeur lu', 2),
+    ],
+  );
+
+  blocTest<TraverseesCubit, TraverseesState>(
     'juger est refusé à un passeur : alerte, aucune traversée',
     build: () => construire(role: Role.passeur),
     seed: () => const TraverseesPret(

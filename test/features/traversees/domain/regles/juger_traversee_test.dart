@@ -330,4 +330,191 @@ void main() {
       expect(jugement.passeurApres.rang, 1);
     });
   });
+
+  group('règle 5 : le renom gagné et cumulé', () {
+    Jugement juger({
+      required int eclat,
+      int renomPromis = 20,
+      int renomActuel = 0,
+      int peril = 17,
+    }) => jugerTraversee(
+      passeur: unPasseur(Voie.veneur).copyWith(renom: renomActuel),
+      route: RouteBrume(
+        id: 1,
+        nature: NaturePeril.bete,
+        peril: peril,
+        usure: 3,
+        renomPromis: renomPromis,
+      ),
+      eclat: eclat,
+    );
+
+    test('un passage tenu rapporte le renom promis', () {
+      final jugement = juger(eclat: 11);
+
+      expect(jugement.renomGagne, 20);
+      expect(jugement.passeurApres.renom, 20);
+    });
+
+    test('une pleine lune rapporte une fois et demie le renom promis', () {
+      final jugement = juger(eclat: 20);
+
+      expect(jugement.renomGagne, 30);
+    });
+
+    test('la pleine lune arrondit à l’entier inférieur', () {
+      final jugement = juger(eclat: 20, renomPromis: 25);
+
+      expect(jugement.renomGagne, 37);
+    });
+
+    test('un passage rompu rapporte le quart du renom promis', () {
+      final jugement = juger(eclat: 10, peril: 30);
+
+      expect(jugement.issue, IssueTraversee.rompue);
+      expect(jugement.renomGagne, 5);
+    });
+
+    test('le quart arrondit à l’entier inférieur', () {
+      final jugement = juger(eclat: 10, peril: 30, renomPromis: 7);
+
+      expect(jugement.renomGagne, 1);
+    });
+
+    test('une lune noire rapporte aussi le quart du renom promis', () {
+      final jugement = juger(eclat: 1, peril: 2);
+
+      expect(jugement.issue, IssueTraversee.rompueLuneNoire);
+      expect(jugement.renomGagne, 5);
+    });
+
+    test(
+      'un petit renom promis peut ne rien rapporter quand le passage est rompu',
+      () {
+        final jugement = juger(eclat: 10, peril: 30, renomPromis: 3);
+
+        expect(jugement.renomGagne, 0);
+      },
+    );
+
+    test('le renom gagné s’ajoute au renom déjà cumulé', () {
+      final jugement = juger(eclat: 11, renomActuel: 50);
+
+      expect(jugement.passeurApres.renom, 70);
+    });
+  });
+
+  group('règle 6 : le rang change aux seuils de renom', () {
+    Jugement juger({
+      required int renomActuel,
+      required int renomPromis,
+      int rang = 1,
+      int souffle = 30,
+      Voie voie = Voie.veneur,
+      int eclat = 11,
+      int usure = 3,
+    }) => jugerTraversee(
+      passeur: unPasseur(
+        voie,
+        rang: rang,
+      ).copyWith(renom: renomActuel, souffleActuel: souffle),
+      route: RouteBrume(
+        id: 1,
+        nature: NaturePeril.bete,
+        peril: 17,
+        usure: usure,
+        renomPromis: renomPromis,
+      ),
+      eclat: eclat,
+    );
+
+    test('atteindre exactement 100 de renom fait passer au rang 2', () {
+      final jugement = juger(renomActuel: 80, renomPromis: 20);
+
+      expect(jugement.passeurApres.renom, 100);
+      expect(jugement.passeurApres.rang, 2);
+    });
+
+    test('99 de renom laissent le passeur au rang 1', () {
+      final jugement = juger(renomActuel: 79, renomPromis: 20);
+
+      expect(jugement.passeurApres.renom, 99);
+      expect(jugement.passeurApres.rang, 1);
+    });
+
+    test('un changement de rang ajoute le gain de souffle de la voie', () {
+      final jugement = juger(renomActuel: 90, renomPromis: 20);
+
+      expect(jugement.passeurApres.rang, 2);
+      expect(jugement.passeurApres.souffleActuel, 30 + 10);
+    });
+
+    test('le gain de souffle dépend de la voie', () {
+      final jugement = juger(
+        renomActuel: 90,
+        renomPromis: 20,
+        voie: Voie.lanternier,
+        souffle: 10,
+        eclat: 20,
+      );
+
+      expect(jugement.passeurApres.rang, 2);
+      expect(jugement.passeurApres.souffleActuel, 10 + 6);
+    });
+
+    test('plusieurs rangs d’un coup ajoutent plusieurs gains de souffle', () {
+      final jugement = juger(renomActuel: 290, renomPromis: 400, rang: 2);
+
+      expect(jugement.passeurApres.renom, 690);
+      expect(jugement.passeurApres.rang, 4);
+      expect(jugement.passeurApres.souffleActuel, 30 + 2 * 10);
+    });
+
+    test('le rang est plafonné à 5', () {
+      final jugement = juger(renomActuel: 990, renomPromis: 5000, rang: 4);
+
+      expect(jugement.passeurApres.rang, 5);
+      expect(jugement.passeurApres.souffleActuel, 30 + 10);
+    });
+
+    test('le rang d’un passeur ne baisse jamais', () {
+      final jugement = juger(
+        renomActuel: 0,
+        renomPromis: 0,
+        rang: 3,
+        eclat: 10,
+      );
+
+      expect(jugement.passeurApres.rang, 3);
+    });
+
+    test('un passeur qui change de rang sans souffle de plus reste épuisé', () {
+      final jugement = juger(
+        renomActuel: 90,
+        renomPromis: 80,
+        eclat: 10,
+        souffle: 2,
+      );
+
+      expect(jugement.soufflePerdu, 2);
+      expect(jugement.passeurApres.renom, 110);
+      expect(jugement.passeurApres.rang, 2);
+      expect(jugement.passeurApres.souffleActuel, 0);
+    });
+
+    test(
+      'la traversée garde le rang d’avant : le jugement dit le rang d’après',
+      () {
+        final passeur = unPasseur(Voie.veneur).copyWith(renom: 95);
+        final jugement = jugerTraversee(
+          passeur: passeur,
+          route: uneRoute(NaturePeril.bete, 17),
+          eclat: 11,
+        );
+
+        expect(passeur.rang, 1);
+        expect(jugement.passeurApres.rang, 2);
+      },
+    );
+  });
 }

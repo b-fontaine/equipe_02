@@ -87,6 +87,40 @@ void main() {
     expect(traversees.enregistrees, isEmpty);
   });
 
+  test('enregistre le renom gagné et met le renom du passeur à jour', () async {
+    final traversee = await construire(Role.greffier)(
+      passeurId: 1,
+      routeId: 7,
+      eclat: 11,
+    );
+
+    expect(traversee.renomGagne, 20);
+    expect(traversee.rangAvant, 1);
+    expect(traversee.rangApres, 1);
+    expect((await passeurs.lire(1))?.renom, 20);
+  });
+
+  test(
+    'un changement de rang est gardé dans la traversée et dans la fiche',
+    () async {
+      passeurs = FaussePasseursRepository([veneur.copyWith(renom: 90)]);
+      traversees = FausseTraverseesRepository(passeurs);
+
+      final traversee = await construire(Role.greffier)(
+        passeurId: 1,
+        routeId: 7,
+        eclat: 11,
+      );
+
+      expect(traversee.rangAvant, 1);
+      expect(traversee.rangApres, 2);
+      final relu = await passeurs.lire(1);
+      expect(relu?.rang, 2);
+      expect(relu?.renom, 110);
+      expect(relu?.souffleActuel, 40);
+    },
+  );
+
   test('un passage rompu use le souffle du passeur enregistré', () async {
     final traversee = await construire(Role.greffier)(
       passeurId: 1,

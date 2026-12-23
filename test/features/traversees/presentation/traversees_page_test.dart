@@ -47,6 +47,62 @@ void main() {
     );
   }
 
+  testWidgets('le dernier jugement dit le souffle perdu et le renom gagné', (
+    tester,
+  ) async {
+    await preparer(
+      tester,
+      libelleVoie: 'Veneur',
+      libelleNature: 'Bête',
+      peril: 30,
+    );
+
+    await jugerUneTraverseeALEcran(
+      tester,
+      pseudonyme: 'Corbeau-gris',
+      numeroRoute: 1,
+      eclat: 10,
+    );
+
+    expect(find.text('Souffle perdu : 3 · Renom gagné : 5'), findsOneWidget);
+  });
+
+  testWidgets('un passage tenu cumule le renom et change le rang', (
+    tester,
+  ) async {
+    await ouvrirApplication(tester);
+    await inscrirePasseurALEcran(
+      tester,
+      pseudonyme: 'Corbeau-gris',
+      libelleVoie: 'Veneur',
+    );
+    await allerAuxRoutesALEcran(tester);
+    await ouvrirUneRouteALEcran(
+      tester,
+      libelleNature: 'Bête',
+      peril: 17,
+      usure: 3,
+      renomPromis: 120,
+    );
+    await allerAuxTraverseesALEcran(tester);
+
+    await jugerUneTraverseeALEcran(
+      tester,
+      pseudonyme: 'Corbeau-gris',
+      numeroRoute: 1,
+      eclat: 11,
+    );
+
+    expect(find.text('Souffle perdu : 0 · Renom gagné : 120'), findsOneWidget);
+    expect(find.text('Nouveau rang : 2 · Guetteur'), findsOneWidget);
+    await tester.tap(find.text('Passeurs'));
+    await tester.pumpAndSettle();
+    expect(find.text('Veneur · Rang 2 · Souffle 40'), findsOneWidget);
+    await ouvrirLaFicheDe(tester, 'Corbeau-gris');
+    expect(find.text('Renom : 120'), findsOneWidget);
+    expect(find.text('Rang : 2 · Guetteur'), findsOneWidget);
+  });
+
   testWidgets('un passage rompu use le souffle, visible dans le registre', (
     tester,
   ) async {

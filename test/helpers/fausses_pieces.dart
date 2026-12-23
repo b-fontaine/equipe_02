@@ -41,4 +41,17 @@ class FaussePasseursRepository implements PasseursRepository {
   @override
   Future<bool> existePseudonyme(String pseudonyme) async =>
       _passeurs.values.any((p) => p.pseudonyme == pseudonyme);
+
+  @override
+  Future<Passeur?> lire(int id) async => _passeurs[id];
+
+  @override
+  Future<void> mettreAJour(Passeur passeur) async {
+    _passeurs[passeur.id!] = passeur;
+  }
+
+  @override
+  Future<void> supprimer(int id) async {
+    _passeurs.remove(id);
+  }
 }

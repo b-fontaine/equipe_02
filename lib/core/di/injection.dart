@@ -15,6 +15,11 @@ import '../../features/routes_brume/domain/repositories/routes_repository.dart';
 import '../../features/routes_brume/domain/usecases/lire_routes.dart';
 import '../../features/routes_brume/domain/usecases/ouvrir_route.dart';
 import '../../features/routes_brume/presentation/routes_cubit.dart';
+import '../../features/traversees/data/traversees_repository_drift.dart';
+import '../../features/traversees/domain/repositories/traversees_repository.dart';
+import '../../features/traversees/domain/usecases/juger_une_traversee.dart';
+import '../../features/traversees/domain/usecases/lire_traversees.dart';
+import '../../features/traversees/presentation/traversees_cubit.dart';
 import '../data/base_de_donnees.dart';
 import '../data/horloge_systeme.dart';
 import '../domain/roles/utilisateur_courant.dart';
@@ -67,5 +72,28 @@ void configurerDependances({BaseDeDonnees? base}) {
   sl.registerFactory<OuvrirRoute>(() => OuvrirRoute(sl(), sl()));
   sl.registerFactory<RoutesCubit>(
     () => RoutesCubit(lireRoutes: sl(), ouvrirRoute: sl()),
+  );
+
+  // Feature traversees : data, puis domain, puis presentation.
+  sl.registerLazySingleton<TraverseesRepository>(
+    () => TraverseesRepositoryDrift(sl()),
+  );
+  sl.registerFactory<LireTraversees>(() => LireTraversees(sl()));
+  sl.registerFactory<JugerUneTraversee>(
+    () => JugerUneTraversee(
+      passeurs: sl(),
+      routes: sl(),
+      traversees: sl(),
+      utilisateur: sl(),
+      horloge: sl(),
+    ),
+  );
+  sl.registerFactory<TraverseesCubit>(
+    () => TraverseesCubit(
+      lirePasseurs: sl(),
+      lireRoutes: sl(),
+      lireTraversees: sl(),
+      jugerUneTraversee: sl(),
+    ),
   );
 }

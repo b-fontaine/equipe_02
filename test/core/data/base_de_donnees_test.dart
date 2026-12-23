@@ -113,6 +113,87 @@ void main() {
     },
   );
 
+  test(
+    'la table traversees a les colonnes attendues, en ASCII snake_case',
+    () async {
+      final colonnes = await base
+          .customSelect('PRAGMA table_info(traversees)')
+          .get();
+
+      expect(colonnes.map((c) => c.read<String>('name')), [
+        'id',
+        'passeur_id',
+        'route_id',
+        'eclat',
+        'total',
+        'issue',
+        'souffle_perdu',
+        'renom_gagne',
+        'rang_avant',
+        'rang_apres',
+        'juge_le',
+      ]);
+    },
+  );
+
+  Future<void> insererPasseurEtRoute() async {
+    await base
+        .into(base.passeurs)
+        .insert(
+          PasseursCompanion.insert(
+            pseudonyme: 'Corbeau-gris',
+            voie: 'veneur',
+            rang: 1,
+            renom: 0,
+            souffleActuel: 30,
+          ),
+        );
+    await base
+        .into(base.routes)
+        .insert(
+          RoutesCompanion.insert(
+            nature: 'bete',
+            peril: 17,
+            usure: 3,
+            renomPromis: 20,
+          ),
+        );
+  }
+
+  TraverseesCompanion traversee({int passeurId = 1, int eclat = 11}) =>
+      TraverseesCompanion.insert(
+        passeurId: passeurId,
+        routeId: 1,
+        eclat: eclat,
+        total: 17,
+        issue: 'tenue',
+        soufflePerdu: 0,
+        renomGagne: 0,
+        rangAvant: 1,
+        rangApres: 1,
+        jugeLe: DateTime.utc(2026, 12, 23),
+      );
+
+  test('la base refuse une traversée d’un passeur qui n’existe pas', () async {
+    await insererPasseurEtRoute();
+
+    await expectLater(
+      base.into(base.traversees).insert(traversee(passeurId: 999)),
+      throwsA(isA<SqliteException>()),
+    );
+  });
+
+  test('la base refuse un éclat hors de 1 à 20', () async {
+    await insererPasseurEtRoute();
+
+    for (final eclat in [0, 21]) {
+      await expectLater(
+        base.into(base.traversees).insert(traversee(eclat: eclat)),
+        throwsA(isA<SqliteException>()),
+      );
+    }
+  });
+
   PasseursCompanion passeur({
     String pseudonyme = 'Corbeau-gris',
     int rang = 1,

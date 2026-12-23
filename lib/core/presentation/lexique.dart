@@ -3,6 +3,8 @@ import '../../features/passeurs/domain/entities/passeur.dart';
 import '../../features/passeurs/domain/entities/voie.dart';
 import '../../features/routes_brume/domain/entities/nature_peril.dart';
 import '../../features/routes_brume/domain/entities/route_brume.dart';
+import '../../features/traversees/domain/entities/issue_traversee.dart';
+import '../../features/traversees/domain/entities/traversee.dart';
 import '../domain/roles/require_role.dart';
 import '../domain/roles/role.dart';
 
@@ -50,6 +52,34 @@ abstract final class Lexique {
   static const ongletPasseurs = 'Passeurs';
   static const ongletRoutes = 'Routes';
   static const nombreInvalide = 'Saisissez un nombre entier.';
+
+  static const titreTraversees = 'Traversées jugées';
+  static const aucuneTraversee = 'Aucune traversée jugée.';
+  static const jugerLaTraversee = 'Juger la traversée';
+  static const passeurAJuger = 'Passeur à juger';
+  static const routeATraverser = 'Route à traverser';
+  static const eclatDeLaLune = 'Éclat de la lune';
+  static const choisirPasseurEtRoute = 'Choisissez un passeur et une route.';
+  static const historique = 'Historique';
+  static const ongletTraversees = 'Traversées';
+
+  static String issue(IssueTraversee issue) => switch (issue) {
+    IssueTraversee.tenue => 'Passage tenu',
+    IssueTraversee.rompue => 'Passage rompu',
+  };
+
+  /// Résultat du dernier jugement, affiché en grand.
+  static String dernierJugement(Traversee traversee) =>
+      'Total : ${traversee.total} · ${issue(traversee.issue)}';
+
+  /// Ligne de l'historique : éclat, total et issue.
+  static String resumeTraversee(Traversee traversee) =>
+      'Éclat ${traversee.eclat} · Total ${traversee.total} · '
+      '${issue(traversee.issue)}';
+
+  /// Libellé d'une route dans une liste de choix.
+  static String choixDeRoute(RouteBrume route) =>
+      'Route n° ${route.id} · ${nature(route.nature)} · Péril ${route.peril}';
 
   static String nature(NaturePeril nature) => switch (nature) {
     NaturePeril.bete => 'Bête',

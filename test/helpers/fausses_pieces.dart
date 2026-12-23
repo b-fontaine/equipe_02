@@ -4,6 +4,34 @@ import 'package:projet_fil_rouge/features/passeurs/domain/entities/passeur.dart'
 import 'package:projet_fil_rouge/features/passeurs/domain/repositories/passeurs_repository.dart';
 import 'package:projet_fil_rouge/features/routes_brume/domain/entities/route_brume.dart';
 import 'package:projet_fil_rouge/features/routes_brume/domain/repositories/routes_repository.dart';
+import 'package:projet_fil_rouge/features/traversees/domain/entities/traversee.dart';
+import 'package:projet_fil_rouge/features/traversees/domain/repositories/traversees_repository.dart';
+
+/// Repository des traversées en mémoire : met aussi à jour le passeur, comme la version drift.
+class FausseTraverseesRepository implements TraverseesRepository {
+  FausseTraverseesRepository([this._passeurs]);
+
+  final PasseursRepository? _passeurs;
+  final List<Traversee> _traversees = [];
+  int _prochainId = 1000;
+
+  /// Les traversées actuellement enregistrées, dans l'ordre d'enregistrement.
+  List<Traversee> get enregistrees => List.unmodifiable(_traversees);
+
+  @override
+  Future<Traversee> enregistrerJugement(
+    Traversee traversee,
+    Passeur passeurApres,
+  ) async {
+    final creee = traversee.copyWith(id: _prochainId++);
+    _traversees.add(creee);
+    await _passeurs?.mettreAJour(passeurApres);
+    return creee;
+  }
+
+  @override
+  Future<List<Traversee>> lireToutes() async => enregistrees.reversed.toList();
+}
 
 /// Repository des routes en mémoire : même contrat que la version drift, sans base.
 class FausseRoutesRepository implements RoutesRepository {

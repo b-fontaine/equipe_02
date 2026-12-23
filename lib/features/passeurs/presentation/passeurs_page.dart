@@ -49,12 +49,18 @@ class PasseursPage extends StatelessWidget {
 
   Future<void> _inscrire(BuildContext context) async {
     final cubit = context.read<PasseursCubit>();
-    final saisie = await showDialog<({String pseudonyme, Voie voie})>(
-      context: context,
-      builder: (_) => const _FormulaireInscription(),
-    );
+    final saisie =
+        await showDialog<({String pseudonyme, Voie voie, String proprietaire})>(
+          context: context,
+          builder: (_) => const _FormulaireInscription(),
+        );
     if (saisie != null) {
-      await cubit.inscrire(pseudonyme: saisie.pseudonyme, voie: saisie.voie);
+      final proprietaire = saisie.proprietaire.trim();
+      await cubit.inscrire(
+        pseudonyme: saisie.pseudonyme,
+        voie: saisie.voie,
+        proprietaireId: proprietaire.isEmpty ? null : proprietaire,
+      );
     }
   }
 }
@@ -112,11 +118,13 @@ class _FormulaireInscription extends StatefulWidget {
 
 class _FormulaireInscriptionState extends State<_FormulaireInscription> {
   final _pseudonyme = TextEditingController();
+  final _proprietaire = TextEditingController();
   Voie _voie = Voie.veneur;
 
   @override
   void dispose() {
     _pseudonyme.dispose();
+    _proprietaire.dispose();
     super.dispose();
   }
 
@@ -143,6 +151,14 @@ class _FormulaireInscriptionState extends State<_FormulaireInscription> {
             ],
             onChanged: (voie) => setState(() => _voie = voie ?? _voie),
           ),
+          const SizedBox(height: 16),
+          TextField(
+            key: const Key('champ_proprietaire'),
+            controller: _proprietaire,
+            decoration: const InputDecoration(
+              labelText: Lexique.proprietaireFacultatif,
+            ),
+          ),
         ],
       ),
       actions: [
@@ -151,9 +167,11 @@ class _FormulaireInscriptionState extends State<_FormulaireInscription> {
           child: const Text(Lexique.annuler),
         ),
         FilledButton(
-          onPressed: () =>
-              Navigator.of(context)
-                  .pop((pseudonyme: _pseudonyme.text, voie: _voie)),
+          onPressed: () => Navigator.of(context).pop((
+            pseudonyme: _pseudonyme.text,
+            voie: _voie,
+            proprietaire: _proprietaire.text,
+          )),
           child: const Text(Lexique.inscrire),
         ),
       ],

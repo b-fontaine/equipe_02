@@ -2,6 +2,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/domain/erreur_metier.dart';
+import '../../../core/domain/roles/require_role.dart';
+import '../../../core/presentation/lexique.dart';
 import '../domain/entities/voie.dart';
 import '../domain/usecases/inscrire_passeur.dart';
 import '../domain/usecases/lire_passeurs.dart';
@@ -26,10 +28,17 @@ class PasseursCubit extends Cubit<PasseursState> {
   Future<void> inscrire({
     required String pseudonyme,
     required Voie voie,
+    String? proprietaireId,
   }) async {
     try {
-      await _inscrirePasseur(pseudonyme: pseudonyme, voie: voie);
+      await _inscrirePasseur(
+        pseudonyme: pseudonyme,
+        voie: voie,
+        proprietaireId: proprietaireId,
+      );
       emit(PasseursPret(passeurs: await _lirePasseurs()));
+    } on AccesRefuse catch (refus) {
+      await _alerter(Lexique.accesRefuse(refus));
     } on ErreurMetier catch (refus) {
       await _alerter(refus.message);
     } on Exception catch (e) {

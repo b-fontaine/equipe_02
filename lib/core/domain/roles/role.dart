@@ -1,11 +1,3 @@
-// Les deux rôles de démonstration. Chaque équipe les remplace par ceux de son thème.
+// Les deux rôles du comptoir. Le domaine ne connaît que les codes ; les libellés sont dans le lexique.
 
-enum Role {
-  meneur('Meneur'),
-  joueur('Joueur');
-
-  const Role(this.libelle);
-
-  /// Nom affiché à l'écran.
-  final String libelle;
-}
+enum Role { greffier, passeur }

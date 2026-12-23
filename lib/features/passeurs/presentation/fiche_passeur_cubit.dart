@@ -2,6 +2,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/domain/erreur_metier.dart';
+import '../../../core/domain/roles/require_role.dart';
+import '../../../core/presentation/lexique.dart';
 import '../domain/entities/passeur.dart';
 import '../domain/usecases/lire_passeur.dart';
 import '../domain/usecases/modifier_passeur.dart';
@@ -39,6 +41,8 @@ class FichePasseurCubit extends Cubit<FichePasseurState> {
         pseudonyme: pseudonyme,
       );
       emit(FichePrete(passeur: modifie));
+    } on AccesRefuse catch (refus) {
+      await _alerter(Lexique.accesRefuse(refus));
     } on ErreurMetier catch (refus) {
       await _alerter(refus.message);
     } on Exception catch (e) {
@@ -50,6 +54,8 @@ class FichePasseurCubit extends Cubit<FichePasseurState> {
     try {
       await _supprimerPasseur(passeurId);
       emit(const FicheSupprimee());
+    } on AccesRefuse catch (refus) {
+      await _alerter(Lexique.accesRefuse(refus));
     } on ErreurMetier catch (refus) {
       await _alerter(refus.message);
     } on Exception catch (e) {

@@ -14,7 +14,7 @@ abstract interface class UtilisateurCourant {
 class UtilisateurCourantSimule implements UtilisateurCourant {
   UtilisateurCourantSimule({
     this.identifiant = 'pseudo-demo-1',
-    this.role = Role.joueur,
+    this.role = Role.passeur,
   });
 
   @override

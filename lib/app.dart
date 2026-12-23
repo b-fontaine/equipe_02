@@ -3,9 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/di/injection.dart';
+import 'core/presentation/lexique.dart';
 import 'core/presentation/role_cubit.dart';
-import 'features/jets/presentation/jets_cubit.dart';
-import 'features/jets/presentation/jets_page.dart';
+import 'features/passeurs/presentation/passeurs_cubit.dart';
+import 'features/passeurs/presentation/passeurs_page.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
@@ -15,16 +16,16 @@ class App extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => sl<RoleCubit>()),
-        BlocProvider(create: (_) => sl<JetsCubit>()..charger()),
+        BlocProvider(create: (_) => sl<PasseursCubit>()..charger()),
       ],
       child: MaterialApp(
-        title: 'Projet fil rouge',
+        title: Lexique.titreRegistre,
         theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.indigo)),
         // Libellés internes de Material (boutons, infobulles, dates) en français.
         locale: const Locale('fr', 'FR'),
         supportedLocales: const [Locale('fr', 'FR')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: const JetsPage(),
+        home: const PasseursPage(),
       ),
     );
   }

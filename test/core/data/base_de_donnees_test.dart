@@ -48,30 +48,35 @@ void main() {
     expect(lignes, isEmpty);
   });
 
-  test('la table passeurs a les colonnes attendues, en ASCII snake_case', () async {
-    final colonnes = await base
-        .customSelect('PRAGMA table_info(passeurs)')
-        .get();
+  test(
+    'la table passeurs a les colonnes attendues, en ASCII snake_case',
+    () async {
+      final colonnes = await base
+          .customSelect('PRAGMA table_info(passeurs)')
+          .get();
 
-    expect(colonnes.map((c) => c.read<String>('name')), [
-      'id',
-      'pseudonyme',
-      'voie',
-      'rang',
-      'renom',
-      'souffle_actuel',
-      'proprietaire_id',
-    ]);
-  });
+      expect(colonnes.map((c) => c.read<String>('name')), [
+        'id',
+        'pseudonyme',
+        'voie',
+        'rang',
+        'renom',
+        'souffle_actuel',
+        'proprietaire_id',
+      ]);
+    },
+  );
 
-  PasseursCompanion passeur({String pseudonyme = 'Corbeau-gris', int rang = 1}) =>
-      PasseursCompanion.insert(
-        pseudonyme: pseudonyme,
-        voie: 'veneur',
-        rang: rang,
-        renom: 0,
-        souffleActuel: 30,
-      );
+  PasseursCompanion passeur({
+    String pseudonyme = 'Corbeau-gris',
+    int rang = 1,
+  }) => PasseursCompanion.insert(
+    pseudonyme: pseudonyme,
+    voie: 'veneur',
+    rang: rang,
+    renom: 0,
+    souffleActuel: 30,
+  );
 
   test('la base refuse un rang hors de 1 à 5', () async {
     await expectLater(

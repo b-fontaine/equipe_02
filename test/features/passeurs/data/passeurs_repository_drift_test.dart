@@ -41,23 +41,26 @@ void main() {
     expect(passeurs.map((p) => p.pseudonyme), ['Corbeau-gris', 'Zéphyr-07']);
   });
 
-  test('conserve la voie, le propriétaire et l’absence de propriétaire', () async {
-    await repository.ajouter(nouveau);
-    await repository.ajouter(
-      const Passeur(
-        pseudonyme: 'Sans-fiche',
-        voie: Voie.lanternier,
-        rang: 1,
-        renom: 0,
-        souffleActuel: 16,
-      ),
-    );
+  test(
+    'conserve la voie, le propriétaire et l’absence de propriétaire',
+    () async {
+      await repository.ajouter(nouveau);
+      await repository.ajouter(
+        const Passeur(
+          pseudonyme: 'Sans-fiche',
+          voie: Voie.lanternier,
+          rang: 1,
+          renom: 0,
+          souffleActuel: 16,
+        ),
+      );
 
-    final passeurs = await repository.lireTous();
+      final passeurs = await repository.lireTous();
 
-    expect(passeurs.map((p) => p.voie), [Voie.veneur, Voie.lanternier]);
-    expect(passeurs.map((p) => p.proprietaireId), ['pseudo-demo-1', null]);
-  });
+      expect(passeurs.map((p) => p.voie), [Voie.veneur, Voie.lanternier]);
+      expect(passeurs.map((p) => p.proprietaireId), ['pseudo-demo-1', null]);
+    },
+  );
 
   test('existePseudonyme dit si le pseudonyme est déjà pris', () async {
     await repository.ajouter(nouveau);

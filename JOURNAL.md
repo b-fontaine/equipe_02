@@ -13,3 +13,6 @@ Ce fichier garde la mémoire du projet : où l'on en est, ce que l'on a décidé
 
 Une entrée par décision ou par apprentissage : date, ce qui a été décidé ou appris, pourquoi.
 
+- 23/12/2026 — **Une branche par user story, développée en TDD** (test rouge commité avant le code) : `feat/us1-inscrire-passeur`, `feat/s1-crud-passeurs`, `feat/s2-roles-garde`, `feat/us2-ouvrir-route`, `feat/us3-juger-total-passage`, `feat/us4-eclat-lunes-franches`, `feat/us5-souffle-usure-repos`, `feat/us6-renom-rang`, `feat/us7-fiche-historique`, `feat/s4-jeu-de-demonstration`, `feat/s5-import-csv`. Chaque branche part de la précédente (elles dépendent les unes des autres, notamment par les versions du schéma) : les PR se fusionnent dans cet ordre.
+- 23/12/2026 — **US1, schéma v2** : l'exemple `jets` est retiré (procédure de `docs/ARCHITECTURE.md`, section 7) et la table `passeurs` est créée (colonne `proprietaire_id` incluse pour la story S2). Le pseudonyme est unique (1 à 40 caractères). Le souffle de départ par voie vient des règles de référence des branches `feat/s3-journal-et-regle-total` et `feat/fiche-hecate` : veneur 30, pisteur 22, lanternier 16, héraut 24.
+

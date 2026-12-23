@@ -35,7 +35,8 @@ class FaussePasseursRepository implements PasseursRepository {
   }
 
   @override
-  Future<List<Passeur>> lireTous() async => enregistres;
+  Future<List<Passeur>> lireTous() async =>
+      enregistres..sort((a, b) => a.pseudonyme.compareTo(b.pseudonyme));
 
   @override
   Future<bool> existePseudonyme(String pseudonyme) async =>

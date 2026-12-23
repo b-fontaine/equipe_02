@@ -45,11 +45,10 @@ void main() {
     act: (cubit) => cubit.inscrire(pseudonyme: 'Brume-07', voie: Voie.pisteur),
     expect: () => [
       isA<PasseursPret>()
-          .having(
-            (s) => s.passeurs.map((p) => p.pseudonyme),
-            'pseudonymes',
-            ['Brume-07', 'Corbeau-gris'],
-          )
+          .having((s) => s.passeurs.map((p) => p.pseudonyme), 'pseudonymes', [
+            'Brume-07',
+            'Corbeau-gris',
+          ])
           .having((s) => s.alerte, 'alerte', isNull),
     ],
   );

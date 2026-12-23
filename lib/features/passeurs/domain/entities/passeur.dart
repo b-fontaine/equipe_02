@@ -24,6 +24,10 @@ class Passeur extends Equatable {
   final int renom;
   final int souffleActuel;
 
+  int get souffleMaximum => voie.souffleMaximum(rang);
+
+  double get tauxDeSouffle => (souffleActuel / souffleMaximum).clamp(0.0, 1.0);
+
   /// Identifiant de l'utilisateur qui possède cette fiche, s'il y en a un.
   final String? proprietaireId;
 

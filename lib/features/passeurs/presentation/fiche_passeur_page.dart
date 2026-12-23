@@ -5,8 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/presentation/lexique.dart';
 import '../../../core/presentation/selecteur_de_role.dart';
+import '../../../core/presentation/theme/composants_lunaires.dart';
+import '../../../core/presentation/theme/theme_lunaire.dart';
 import '../../traversees/presentation/historique_du_passeur.dart';
 import '../domain/entities/passeur.dart';
+import '../domain/regles/rang.dart';
 import 'fiche_passeur_cubit.dart';
 import 'fiche_passeur_state.dart';
 
@@ -33,10 +36,7 @@ class FichePasseurPage extends StatelessWidget {
         },
         builder: (context, state) => Scaffold(
           appBar: AppBar(
-            title: Text(switch (state) {
-              FichePrete(:final passeur) => passeur.pseudonyme,
-              _ => Lexique.fiche,
-            }),
+            title: const Text(Lexique.fiche),
             actions: const [
               Padding(
                 padding: .symmetric(horizontal: 8),
@@ -65,21 +65,92 @@ class _Fiche extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<FichePasseurCubit>();
+    final prochainRang = renomAvantProchainRang(passeur.renom);
     return ListView(
       padding: const .all(16),
       children: [
-        Text(Lexique.ficheVoie(passeur.voie)),
-        Text(Lexique.ficheRang(passeur.rang)),
-        Text(Lexique.ficheRenom(passeur.renom)),
-        Text(Lexique.ficheSouffle(passeur.souffleActuel)),
-        if (passeur.souffleActuel == 0)
-          Text(
-            Lexique.epuise,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.error,
-              fontWeight: FontWeight.bold,
-            ),
+        CarteLunaire(
+          bordureDoree: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 16,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  const MedaillonLunaire(key: Key('medaillon_passeur')),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'FICHE DU PASSEUR',
+                        style: TextStyle(
+                          color: ThemeLunaire.orLunaire,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                      Text(
+                        passeur.pseudonyme,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      Text(Lexique.ficheVoie(passeur.voie)),
+                      Text(Lexique.ficheRang(passeur.rang)),
+                    ],
+                  ),
+                  PastilleDeStatut(
+                    texte: passeur.souffleActuel == 0
+                        ? Lexique.epuise
+                        : 'Prêt à partir',
+                    ton: passeur.souffleActuel == 0
+                        ? TonStatut.danger
+                        : TonStatut.ok,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 24,
+                runSpacing: 16,
+                children: [
+                  SizedBox(
+                    width: 280,
+                    child: JaugeLunaire(
+                      titre: 'Souffle',
+                      sousTitre: Lexique.ficheSouffle(passeur.souffleActuel),
+                      valeur:
+                          '${passeur.souffleActuel} / ${passeur.souffleMaximum}',
+                      progression: passeur.tauxDeSouffle,
+                      couleur: passeur.tauxDeSouffle <= 0.25
+                          ? ThemeLunaire.cramoisi
+                          : ThemeLunaire.sarcelle,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 280,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        JaugeLunaire(
+                          titre: 'Renom',
+                          sousTitre: prochainRang == null
+                              ? 'Rang maximal atteint'
+                              : 'Prochain rang à ${passeur.renom + prochainRang}',
+                          valeur: '${passeur.renom}',
+                          progression: progressionVersProchainRang(
+                            passeur.renom,
+                          ),
+                          couleur: ThemeLunaire.orLunaire,
+                        ),
+                        Text(Lexique.ficheRenom(passeur.renom)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
+        ),
         const SizedBox(height: 16),
         Wrap(
           spacing: 8,

@@ -23,6 +23,17 @@ int? renomAvantProchainRang(int renom) {
   return null;
 }
 
+double progressionVersProchainRang(int renom) {
+  var precedent = 0;
+  for (final seuil in seuilsDeRang) {
+    if (renom < seuil) {
+      return ((renom - precedent) / (seuil - precedent)).clamp(0.0, 1.0);
+    }
+    precedent = seuil;
+  }
+  return 1;
+}
+
 /// Vrai si le passeur est à [renomProcheDuRang] points de renom ou moins du prochain rang.
 bool vaChangerDeRang(int renom) {
   final reste = renomAvantProchainRang(renom);

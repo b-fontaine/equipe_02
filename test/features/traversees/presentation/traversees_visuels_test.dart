@@ -1,5 +1,6 @@
 // Tests des visuels de l'écran des traversées : éclats rapides, verdict coloré, statistiques et filtres.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/gestes_ecran.dart';
 import '../../../helpers/ouvrir_application.dart';

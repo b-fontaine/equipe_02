@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/presentation/lexique.dart';
 import '../../../core/presentation/selecteur_de_role.dart';
+import '../../../core/presentation/theme/composants_lunaires.dart';
 import '../domain/entities/nature_peril.dart';
 import 'routes_cubit.dart';
 import 'routes_state.dart';
@@ -16,6 +17,7 @@ class RoutesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: const InsigneLune(),
         title: const Text(Lexique.titreRoutes),
         actions: const [
           Padding(padding: .symmetric(horizontal: 8), child: SelecteurDeRole()),
@@ -49,9 +51,16 @@ class RoutesPage extends StatelessWidget {
                     padding: const .only(bottom: 88),
                     children: [
                       for (final route in routes)
-                        ListTile(
-                          title: Text('Route n° ${route.id}'),
-                          subtitle: Text(Lexique.resumeRoute(route)),
+                        Card(
+                          margin: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 4,
+                          ),
+                          child: ListTile(
+                            leading: const Icon(Icons.route_outlined),
+                            title: Text('Route n° ${route.id}'),
+                            subtitle: Text(Lexique.resumeRoute(route)),
+                          ),
                         ),
                     ],
                   ),

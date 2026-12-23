@@ -1,5 +1,6 @@
 // Tests des visuels de la fiche : jauges de souffle et de renom, statut du passeur.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/gestes_ecran.dart';
 import '../../../helpers/ouvrir_application.dart';

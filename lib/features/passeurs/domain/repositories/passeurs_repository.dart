@@ -9,4 +9,12 @@ abstract interface class PasseursRepository {
   Future<List<Passeur>> lireTous();
 
   Future<bool> existePseudonyme(String pseudonyme);
+
+  /// La fiche portant cet identifiant, ou null si elle n'existe pas.
+  Future<Passeur?> lire(int id);
+
+  /// Remplace les valeurs de la fiche qui porte l'identifiant de [passeur].
+  Future<void> mettreAJour(Passeur passeur);
+
+  Future<void> supprimer(int id);
 }

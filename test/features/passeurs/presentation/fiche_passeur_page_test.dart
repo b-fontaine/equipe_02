@@ -34,7 +34,7 @@ void main() {
     await renommerLePasseurALEcran(tester, 'Corbeau-blanc');
 
     expect(find.text('Corbeau-blanc'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byTooltip('Retour'));
     await tester.pumpAndSettle();
     expect(find.text('Corbeau-blanc'), findsOneWidget);
     expect(find.text('Corbeau-gris'), findsNothing);

@@ -44,6 +44,31 @@ class PasseursRepositoryDrift implements PasseursRepository {
     return (await requete.get()).isNotEmpty;
   }
 
+  @override
+  Future<Passeur?> lire(int id) async {
+    final requete = _base.select(_base.passeurs)..where((t) => t.id.equals(id));
+    final ligne = await requete.getSingleOrNull();
+    return ligne == null ? null : _versEntite(ligne);
+  }
+
+  @override
+  Future<void> mettreAJour(Passeur passeur) =>
+      (_base.update(
+        _base.passeurs,
+      )..where((t) => t.id.equals(passeur.id!))).write(
+        PasseursCompanion(
+          pseudonyme: Value(passeur.pseudonyme),
+          voie: Value(passeur.voie.name),
+          rang: Value(passeur.rang),
+          renom: Value(passeur.renom),
+          souffleActuel: Value(passeur.souffleActuel),
+        ),
+      );
+
+  @override
+  Future<void> supprimer(int id) =>
+      (_base.delete(_base.passeurs)..where((t) => t.id.equals(id))).go();
+
   Passeur _versEntite(PasseurLigne ligne) => Passeur(
     id: ligne.id,
     pseudonyme: ligne.pseudonyme,

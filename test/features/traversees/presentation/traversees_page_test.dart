@@ -99,6 +99,71 @@ void main() {
     expect(find.text('Total : 16 · Passage tenu'), findsOneWidget);
   });
 
+  testWidgets('un éclat de 20 est une pleine cendrelune : passage tenu', (
+    tester,
+  ) async {
+    await preparer(
+      tester,
+      libelleVoie: 'Veneur',
+      libelleNature: 'Bête',
+      peril: 50,
+    );
+
+    await jugerUneTraverseeALEcran(
+      tester,
+      pseudonyme: 'Corbeau-gris',
+      numeroRoute: 1,
+      eclat: 20,
+    );
+
+    expect(
+      find.text('Total : 26 · Passage tenu (pleine cendrelune)'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('un éclat de 1 est une lune noire : passage rompu', (
+    tester,
+  ) async {
+    await preparer(
+      tester,
+      libelleVoie: 'Veneur',
+      libelleNature: 'Bête',
+      peril: 3,
+    );
+
+    await jugerUneTraverseeALEcran(
+      tester,
+      pseudonyme: 'Corbeau-gris',
+      numeroRoute: 1,
+      eclat: 1,
+    );
+
+    expect(find.text('Total : 7 · Passage rompu (lune noire)'), findsOneWidget);
+  });
+
+  testWidgets('un éclat de 21 est refusé avec un message', (tester) async {
+    await preparer(
+      tester,
+      libelleVoie: 'Veneur',
+      libelleNature: 'Bête',
+      peril: 17,
+    );
+
+    await jugerUneTraverseeALEcran(
+      tester,
+      pseudonyme: 'Corbeau-gris',
+      numeroRoute: 1,
+      eclat: 21,
+    );
+
+    expect(
+      find.text('L’éclat de la lune doit être un entier de 1 à 20.'),
+      findsOneWidget,
+    );
+    expect(find.text('Aucune traversée jugée.'), findsOneWidget);
+  });
+
   testWidgets('sans choix de passeur ni de route, un message le demande', (
     tester,
   ) async {

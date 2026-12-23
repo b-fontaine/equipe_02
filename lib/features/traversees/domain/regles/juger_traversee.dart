@@ -1,5 +1,6 @@
 // Règle pure du jugement d'une traversée : aucun aléa, aucune horloge, aucune base.
 // Même lune, même jugement : l'éclat arrive en paramètre.
+import '../../../../core/domain/erreur_metier.dart';
 import '../../../passeurs/domain/entities/passeur.dart';
 import '../../../routes_brume/domain/entities/route_brume.dart';
 import '../entities/issue_traversee.dart';
@@ -12,11 +13,22 @@ Jugement jugerTraversee({
   required RouteBrume route,
   required int eclat,
 }) {
+  // Règle 2 : l'éclat est un entier de 1 à 20.
+  if (eclat < 1 || eclat > 20) {
+    throw const ErreurMetier(
+      code: 'eclat_invalide',
+      message: 'L’éclat de la lune doit être un entier de 1 à 20.',
+    );
+  }
   // Règle 3 : total = éclat + aptitude de la voie + rang ; tenu si total >= péril.
   final total = eclat + aptitudePour(passeur.voie, route.nature) + passeur.rang;
-  final issue = total >= route.peril
-      ? IssueTraversee.tenue
-      : IssueTraversee.rompue;
+  // Règle 2 : les lunes franches décident de l'issue, quel que soit le total.
+  final issue = switch (eclat) {
+    20 => IssueTraversee.tenuePleineLune,
+    1 => IssueTraversee.rompueLuneNoire,
+    _ when total >= route.peril => IssueTraversee.tenue,
+    _ => IssueTraversee.rompue,
+  };
   return Jugement(
     total: total,
     issue: issue,

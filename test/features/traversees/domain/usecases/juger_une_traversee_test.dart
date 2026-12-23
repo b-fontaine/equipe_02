@@ -87,6 +87,37 @@ void main() {
     expect(traversees.enregistrees, isEmpty);
   });
 
+  test('refuse un éclat invalide sans rien enregistrer', () async {
+    for (final eclat in [0, 21]) {
+      await expectLater(
+        construire(Role.greffier)(passeurId: 1, routeId: 7, eclat: eclat),
+        refusAvecCode('eclat_invalide'),
+      );
+    }
+    expect(traversees.enregistrees, isEmpty);
+  });
+
+  test('enregistre la pleine lune comme un passage tenu', () async {
+    final traversee = await construire(Role.greffier)(
+      passeurId: 1,
+      routeId: 7,
+      eclat: 20,
+    );
+
+    expect(traversee.issue, IssueTraversee.tenuePleineLune);
+    expect(traversees.enregistrees, [traversee]);
+  });
+
+  test('enregistre la lune noire comme un passage rompu', () async {
+    final traversee = await construire(Role.greffier)(
+      passeurId: 1,
+      routeId: 7,
+      eclat: 1,
+    );
+
+    expect(traversee.issue, IssueTraversee.rompueLuneNoire);
+  });
+
   test('refuse un passeur inconnu', () async {
     await expectLater(
       construire(Role.greffier)(passeurId: 99, routeId: 7, eclat: 11),

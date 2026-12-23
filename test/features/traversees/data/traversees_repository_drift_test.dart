@@ -96,6 +96,30 @@ void main() {
     expect(await repository.lireToutes(), [recente, ancienne]);
   });
 
+  test(
+    'lire renvoie les issues des lunes franches telles qu’enregistrées',
+    () async {
+      for (final issue in [
+        IssueTraversee.tenuePleineLune,
+        IssueTraversee.rompueLuneNoire,
+      ]) {
+        await repository.enregistrerJugement(
+          uneTraversee().copyWith(issue: issue),
+          passeur,
+        );
+      }
+
+      final issues = (await repository.lireToutes()).map((t) => t.issue);
+      expect(
+        issues,
+        unorderedEquals([
+          IssueTraversee.tenuePleineLune,
+          IssueTraversee.rompueLuneNoire,
+        ]),
+      );
+    },
+  );
+
   test('supprimer un passeur supprime ses traversées', () async {
     await repository.enregistrerJugement(uneTraversee(), passeur);
 

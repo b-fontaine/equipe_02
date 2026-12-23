@@ -7,15 +7,31 @@ Future<void> inscrirePasseurALEcran(
   WidgetTester tester, {
   required String pseudonyme,
   required String libelleVoie,
+  String? proprietaire,
 }) async {
   await tester.tap(find.text('Inscrire un passeur'));
   await tester.pumpAndSettle();
   await tester.enterText(find.byKey(const Key('champ_pseudonyme')), pseudonyme);
+  if (proprietaire != null) {
+    await tester.enterText(
+      find.byKey(const Key('champ_proprietaire')),
+      proprietaire,
+    );
+  }
   await tester.tap(find.byKey(const Key('champ_voie')));
   await tester.pumpAndSettle();
   await tester.tap(find.text(libelleVoie).last);
   await tester.pumpAndSettle();
   await tester.tap(find.text('Inscrire'));
+  await tester.pumpAndSettle();
+}
+
+/// Choisit un rôle dans le sélecteur de la barre de titre.
+Future<void> choisirLeRoleALEcran(
+  WidgetTester tester,
+  String libelleRole,
+) async {
+  await tester.tap(find.text(libelleRole));
   await tester.pumpAndSettle();
 }
 

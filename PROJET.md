@@ -85,4 +85,4 @@ Elles sont comprises dans les 15 à 20 h de charge d'équipe.
 
 Une ligne par décision : date, ce qui est décidé, qui a décidé, pourquoi.
 
-- JJ/MM/AAAA : à compléter.
+- 23/12/2026 : l'équipe retient les sept stories « à choisir » et les cinq stories du socle (S1 à S5), toutes développées en TDD, une branche par story (voir `JOURNAL.md`). Aucune n'est écartée. Les règles du clou niveau 1 (règles 1 à 6) sont livrées avec les valeurs de référence consignées dans `JOURNAL.md`, à confirmer avec l'énoncé.

@@ -1,5 +1,6 @@
 // Tests de la règle 3 du jugement : total (éclat + aptitude de la voie + rang) et passage tenu ou rompu.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:projet_fil_rouge/core/domain/erreur_metier.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/passeur.dart';
 import 'package:projet_fil_rouge/features/passeurs/domain/entities/voie.dart';
 import 'package:projet_fil_rouge/features/routes_brume/domain/entities/nature_peril.dart';
@@ -125,5 +126,89 @@ void main() {
       jugerTraversee(passeur: passeur, route: route, eclat: 11),
       jugerTraversee(passeur: passeur, route: route, eclat: 11),
     );
+  });
+
+  group('règle 2 : l’éclat est un entier de 1 à 20', () {
+    for (final eclat in [-3, 0, 21, 100]) {
+      test('refuse un éclat de $eclat avec le code eclat_invalide', () {
+        expect(
+          () => jugerTraversee(
+            passeur: unPasseur(Voie.veneur),
+            route: uneRoute(NaturePeril.bete, 17),
+            eclat: eclat,
+          ),
+          throwsA(
+            isA<ErreurMetier>().having((e) => e.code, 'code', 'eclat_invalide'),
+          ),
+        );
+      });
+    }
+
+    for (final eclat in [1, 2, 19, 20]) {
+      test('accepte un éclat de $eclat', () {
+        expect(
+          () => jugerTraversee(
+            passeur: unPasseur(Voie.veneur),
+            route: uneRoute(NaturePeril.bete, 17),
+            eclat: eclat,
+          ),
+          returnsNormally,
+        );
+      });
+    }
+  });
+
+  group('règle 2 : les lunes franches décident de l’issue', () {
+    test('un éclat de 20 tient toujours le passage, même sous le péril', () {
+      final jugement = jugerTraversee(
+        passeur: unPasseur(Voie.veneur),
+        route: uneRoute(NaturePeril.bete, 50),
+        eclat: 20,
+      );
+
+      expect(jugement.total, 26);
+      expect(jugement.issue, IssueTraversee.tenuePleineLune);
+    });
+
+    test(
+      'un éclat de 1 rompt toujours le passage, même au-dessus du péril',
+      () {
+        final jugement = jugerTraversee(
+          passeur: unPasseur(Voie.veneur),
+          route: uneRoute(NaturePeril.bete, 3),
+          eclat: 1,
+        );
+
+        expect(jugement.total, 7);
+        expect(jugement.issue, IssueTraversee.rompueLuneNoire);
+      },
+    );
+
+    test('un éclat de 19 suit la règle du total : rompu sous le péril', () {
+      final jugement = jugerTraversee(
+        passeur: unPasseur(Voie.veneur),
+        route: uneRoute(NaturePeril.bete, 50),
+        eclat: 19,
+      );
+
+      expect(jugement.issue, IssueTraversee.rompue);
+    });
+
+    test('un éclat de 2 suit la règle du total : tenu au-dessus du péril', () {
+      final jugement = jugerTraversee(
+        passeur: unPasseur(Voie.veneur),
+        route: uneRoute(NaturePeril.bete, 3),
+        eclat: 2,
+      );
+
+      expect(jugement.issue, IssueTraversee.tenue);
+    });
+
+    test('les deux lunes franches comptent comme tenue ou rompue', () {
+      expect(IssueTraversee.tenuePleineLune.estTenue, isTrue);
+      expect(IssueTraversee.rompueLuneNoire.estTenue, isFalse);
+      expect(IssueTraversee.depuisCode('tenue_pleine_lune'), isNotNull);
+      expect(IssueTraversee.depuisCode('rompue_lune_noire'), isNotNull);
+    });
   });
 }

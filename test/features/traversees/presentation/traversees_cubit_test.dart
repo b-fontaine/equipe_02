@@ -85,6 +85,22 @@ void main() {
   );
 
   blocTest<TraverseesCubit, TraverseesState>(
+    'juger un éclat invalide affiche une alerte et aucune traversée',
+    build: construire,
+    seed: () => const TraverseesPret(
+      passeurs: [veneur],
+      routes: [route],
+      traversees: [],
+    ),
+    act: (cubit) => cubit.juger(passeurId: 1, routeId: 7, eclat: 21),
+    expect: () => [
+      isA<TraverseesPret>()
+          .having((s) => s.traversees, 'historique', isEmpty)
+          .having((s) => s.alerte, 'alerte', contains('éclat')),
+    ],
+  );
+
+  blocTest<TraverseesCubit, TraverseesState>(
     'juger est refusé à un passeur : alerte, aucune traversée',
     build: () => construire(role: Role.passeur),
     seed: () => const TraverseesPret(

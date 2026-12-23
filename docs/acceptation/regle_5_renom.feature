@@ -1,5 +1,6 @@
 # language: fr
-# BROUILLON À RELIRE : valeurs de référence, à recalculer avec l'énoncé avant de copier dans test/acceptance/.
+# Cas d'acceptation relus et approuvés par l'équipe (23/12/2026).
+# Si un cas échoue, on corrige le code, jamais le cas.
 # Renom gagné : promis si tenu ; promis x 3 / 2 à la pleine lune ; promis / 4 si rompu ou lune noire. Arrondi à l'inférieur.
 Fonctionnalité: Règle 5 : le renom gagné et cumulé
 

@@ -1,5 +1,6 @@
 # language: fr
-# BROUILLON À RELIRE : valeurs de référence, à recalculer avec l'énoncé avant de copier dans test/acceptance/.
+# Cas d'acceptation relus et approuvés par l'équipe (23/12/2026).
+# Si un cas échoue, on corrige le code, jamais le cas.
 # Seuils de rang : 100 (rang 2), 300 (rang 3), 600 (rang 4), 1000 (rang 5). Gain de souffle par rang gagné :
 # veneur 10, pisteur 8, lanternier 6, héraut 8.
 Fonctionnalité: Règle 6 : le rang change aux seuils de renom

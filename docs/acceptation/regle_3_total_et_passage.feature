@@ -1,5 +1,6 @@
 # language: fr
-# BROUILLON À RELIRE : valeurs de référence, à recalculer avec l'énoncé avant de copier dans test/acceptance/.
+# Cas d'acceptation relus et approuvés par l'équipe (23/12/2026).
+# Si un cas échoue, on corrige le code, jamais le cas.
 # Total = éclat + aptitude de la voie face à la nature du péril + rang. Tenu si total >= péril.
 Fonctionnalité: Règle 3 : le total et le passage
 

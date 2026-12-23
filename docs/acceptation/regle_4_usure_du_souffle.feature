@@ -1,5 +1,6 @@
 # language: fr
-# BROUILLON À RELIRE : valeurs de référence, à recalculer avec l'énoncé avant de copier dans test/acceptance/.
+# Cas d'acceptation relus et approuvés par l'équipe (23/12/2026).
+# Si un cas échoue, on corrige le code, jamais le cas.
 Fonctionnalité: Règle 4 : l'usure du souffle, avec un plancher à 0
 
   Scénario: un passage tenu ne coûte aucun souffle

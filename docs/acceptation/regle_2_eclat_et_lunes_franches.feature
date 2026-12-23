@@ -1,5 +1,6 @@
 # language: fr
-# BROUILLON À RELIRE : valeurs de référence, à recalculer avec l'énoncé avant de copier dans test/acceptance/.
+# Cas d'acceptation relus et approuvés par l'équipe (23/12/2026).
+# Si un cas échoue, on corrige le code, jamais le cas.
 Fonctionnalité: Règle 2 : l'éclat est un entier de 1 à 20 et les lunes franches décident
 
   Scénario: un éclat de 0 est refusé

@@ -43,6 +43,21 @@ flutter build web --release --base-href "/<dépôt>/" --no-web-resources-cdn --w
 
 `<dépôt>` est le nom du dépôt GitHub (par exemple `equipe_01`), entouré de barres obliques. `--no-web-resources-cdn` embarque le moteur de rendu au lieu de le charger chez Google (voir « Fichiers binaires du web ») ; `--web-content-hash` ajoute une empreinte aux noms des fichiers, pour que les navigateurs prennent la nouvelle version après chaque publication.
 
+## Publier sur Firebase Hosting
+
+Le projet Firebase cible est `cendrelune-equipe-2`. Installez la [CLI Firebase](https://firebase.google.com/docs/cli), connectez-vous avec `firebase login` et vérifiez que votre compte a accès à ce projet et à Firebase Hosting. Depuis la racine du dépôt :
+
+```bash
+flutter pub get --enforce-lockfile
+dart run build_runner build --delete-conflicting-outputs
+flutter build web --release --base-href "/" --no-web-resources-cdn --web-content-hash
+firebase deploy --only hosting --project cendrelune-equipe-2
+```
+
+Le déploiement publie le contenu de `build/web/` à la racine du site Firebase ; utilisez la commande de compilation ci-dessus plutôt que celle de GitHub Pages. L'URL exacte est affichée par la CLI après publication.
+
+Firebase Hosting héberge seulement l'application : la base reste propre à chaque navigateur et n'est pas synchronisée. Les rôles sont simulés, sans authentification : ne publiez ni données réelles ni secrets et ne considérez pas cette interface comme un contrôle d'accès.
+
 ## Vérifier avant une PR : les commandes de la CI
 
 C'est la liste de référence, citée par `AGENTS.md` (les consignes de l'agent) et `docs/ARCHITECTURE.md`. La CI (`.github/workflows/ci.yml`) lance ces six commandes, dans cet ordre, à chaque PR :
